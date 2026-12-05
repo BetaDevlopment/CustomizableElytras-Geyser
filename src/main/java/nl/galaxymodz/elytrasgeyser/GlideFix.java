@@ -5,6 +5,9 @@ import com.github.retrooper.packetevents.event.PacketListener;
 import com.github.retrooper.packetevents.event.PacketListenerPriority;
 import com.github.retrooper.packetevents.event.PacketSendEvent;
 import com.github.retrooper.packetevents.protocol.packettype.PacketType;
+import com.github.retrooper.packetevents.protocol.player.Equipment;
+import com.github.retrooper.packetevents.protocol.player.EquipmentSlot;
+import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerEntityEquipment;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerSetSlot;
 import com.github.retrooper.packetevents.wrapper.play.server.WrapperPlayServerWindowItems;
 import io.github.retrooper.packetevents.util.SpigotConversionUtil;
@@ -21,15 +24,21 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Bedrock only lets you glide when the item in YOUR chest slot is a plain vanilla elytra.
- * For Bedrock players we send their own chest slot as a plain elytra (same durability, enchantments and name).
- * Everyone else still gets the real item, so they see the skin and trim. The real item on the server is never changed.
+ * Packet tweaks for Bedrock players (Floodgate), so skins show and gliding works on every Geyser version.
  *
- * Mode "airborne": only while the player is in the air. On the ground they see their own skin again.
- * Mode "always": always plain for the player themselves.
+ * Bedrock only lets you glide with a plain vanilla elytra in YOUR chest slot. Newer Geyser builds (Nov 2026+)
+ * solve that by turning every item with the "glider" component in a chest slot into a plain elytra, for the
+ * wearer and for everyone watching, which hides the skins.
+ *
+ * So for Bedrock players:
+ *  - their own chest slot: while they can glide (in the air, or mode "always") they get a plain elytra,
+ *    otherwise the real item without the glider component, so Geyser shows the skin.
+ *  - other players' chest slot: always the real item without the glider component, so they see the skin.
+ * Only elytras from Customizable Elytras are touched. The real items on the server are never changed.
  */
 final class GlideFix implements PacketListener {
     private static final int CHEST_SLOT = 6;   // player inventory window: 5 = head, 6 = chest, 7 = legs, 8 = feet
+    static volatile boolean glideEnabled = true;
 
     static void register() {
         PacketEvents.getAPI().getEventManager().registerListener(new GlideFix(), PacketListenerPriority.HIGH);
@@ -37,25 +46,55 @@ final class GlideFix implements PacketListener {
 
     @Override
     public void onPacketSend(PacketSendEvent e) {
-        if (e.getPacketType() != PacketType.Play.Server.SET_SLOT && e.getPacketType() != PacketType.Play.Server.WINDOW_ITEMS) return;
+        var type = e.getPacketType();
+        if (type != PacketType.Play.Server.SET_SLOT && type != PacketType.Play.Server.WINDOW_ITEMS && type != PacketType.Play.Server.ENTITY_EQUIPMENT) return;
         if (e.getUser() == null || e.getUser().getUUID() == null) return;
-        if (!GlideState.always && !GlideState.AIRBORNE.contains(e.getUser().getUUID())) return;
-        try { if (!FloodgateApi.getInstance().isFloodgatePlayer(e.getUser().getUUID())) return; } catch (Throwable t) { return; }
+        UUID viewer = e.getUser().getUUID();
+        try { if (!FloodgateApi.getInstance().isFloodgatePlayer(viewer)) return; } catch (Throwable t) { return; }
 
-        if (e.getPacketType() == PacketType.Play.Server.SET_SLOT) {
+        if (type == PacketType.Play.Server.ENTITY_EQUIPMENT) {
+            WrapperPlayServerEntityEquipment w = new WrapperPlayServerEntityEquipment(e);
+            if (w.getEquipment() == null) return;
+            boolean changed = false;
+            List<Equipment> list = new ArrayList<>(w.getEquipment());
+            for (int i = 0; i < list.size(); i++) {
+                Equipment eq = list.get(i);
+                if (eq.getSlot() != EquipmentSlot.CHEST_PLATE) continue;
+                var fixed = noGlider(eq.getItem());
+                if (fixed != null) { list.set(i, new Equipment(eq.getSlot(), fixed)); changed = true; }
+            }
+            if (changed) { w.setEquipment(list); e.markForReEncode(true); }
+            return;
+        }
+
+        boolean canGlide = glideEnabled && (GlideState.always || GlideState.AIRBORNE.contains(viewer));
+        if (type == PacketType.Play.Server.SET_SLOT) {
             WrapperPlayServerSetSlot w = new WrapperPlayServerSetSlot(e);
             if (w.getWindowId() != 0 || w.getSlot() != CHEST_SLOT) return;
-            var plain = plain(w.getItem());
-            if (plain != null) { w.setItem(plain); e.markForReEncode(true); }
+            var fixed = canGlide ? plain(w.getItem()) : noGlider(w.getItem());
+            if (fixed != null) { w.setItem(fixed); e.markForReEncode(true); }
         } else {
             WrapperPlayServerWindowItems w = new WrapperPlayServerWindowItems(e);
             if (w.getWindowId() != 0 || w.getItems() == null || w.getItems().size() <= CHEST_SLOT) return;
-            var plain = plain(w.getItems().get(CHEST_SLOT));
-            if (plain != null) {
+            var item = w.getItems().get(CHEST_SLOT);
+            var fixed = canGlide ? plain(item) : noGlider(item);
+            if (fixed != null) {
                 List<com.github.retrooper.packetevents.protocol.item.ItemStack> items = new ArrayList<>(w.getItems());
-                items.set(CHEST_SLOT, plain); w.setItems(items); e.markForReEncode(true);
+                items.set(CHEST_SLOT, fixed); w.setItems(items); e.markForReEncode(true);
             }
         }
+    }
+
+    /** The same item without the glider component, so newer Geyser builds don't swap it for a plain elytra. */
+    private static com.github.retrooper.packetevents.protocol.item.ItemStack noGlider(com.github.retrooper.packetevents.protocol.item.ItemStack pe) {
+        if (pe == null) return null;
+        ItemStack real = SpigotConversionUtil.toBukkitItemStack(pe);
+        if (real == null || real.getType() != Material.ELYTRA || !Components.ours(real)) return null;
+        Object glider = Components.type("GLIDER");
+        if (glider == null || !Components.has(real, glider)) return null;
+        ItemStack out = real.clone();
+        Components.unset(out, glider);
+        return SpigotConversionUtil.fromBukkitItemStack(out);
     }
 
     private static com.github.retrooper.packetevents.protocol.item.ItemStack plain(com.github.retrooper.packetevents.protocol.item.ItemStack pe) {

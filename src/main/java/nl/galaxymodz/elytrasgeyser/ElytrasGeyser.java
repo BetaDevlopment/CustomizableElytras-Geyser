@@ -37,15 +37,16 @@ public final class ElytrasGeyser extends JavaPlugin implements Listener {
         }
         String glide = getConfig().getString("glide-fix", "airborne").toLowerCase(java.util.Locale.ROOT);
         if (glide.equals("true")) glide = "airborne";
-        if (!glide.equals("false") && !glide.equals("off")) {
-            if (!floodgate) getLogger().info("Glide fix off: Floodgate is not installed.");
-            else if (!Bukkit.getPluginManager().isPluginEnabled("packetevents")) getLogger().info("Glide fix off: install packetevents to let Bedrock players fly with skinned or trimmed elytras.");
-            else {
-                GlideState.always = glide.equals("always");
-                GlideFix.register();
-                if (!GlideState.always) Bukkit.getScheduler().runTaskTimer(this, new AirWatcher(), 1, 1);
-                getLogger().info("packetevents found: glide fix on for Bedrock players (" + (GlideState.always ? "always" : "airborne") + ").");
-            }
+        boolean glideOn = !glide.equals("false") && !glide.equals("off");
+        if (!floodgate) getLogger().info("Floodgate is not installed: no Bedrock glide fix or skin fix.");
+        else if (!Bukkit.getPluginManager().isPluginEnabled("packetevents"))
+            getLogger().warning("packetevents is not installed: Bedrock players can't fly with skinned elytras, and on newer Geyser builds worn skins show as a plain elytra. Install packetevents to fix both.");
+        else {
+            GlideState.always = glide.equals("always");
+            GlideFix.glideEnabled = glideOn;
+            GlideFix.register();
+            if (glideOn && !GlideState.always) Bukkit.getScheduler().runTaskTimer(this, new AirWatcher(), 1, 1);
+            getLogger().info("packetevents found: Bedrock skin fix on, glide fix " + (glideOn ? (GlideState.always ? "always" : "airborne") : "off") + ".");
         }
     }
 
@@ -78,7 +79,7 @@ public final class ElytrasGeyser extends JavaPlugin implements Listener {
         org.bukkit.inventory.ItemStack hand = t.getInventory().getItemInMainHand();
         to.sendMessage("§6[ElytrasGeyser debug] §f" + t.getName() + " bedrock=" + SmithingMenu.bedrock(t)
                 + " onGround=" + t.isOnGround() + " gliding=" + t.isGliding()
-                + " plainForSelf=" + ((GlideState.always || GlideState.AIRBORNE.contains(t.getUniqueId())) && chest != null && Components.ours(chest)) + " mode=" + (GlideState.always ? "always" : "airborne"));
+                + " plainForSelf=" + (glideOn() && (GlideState.always || GlideState.AIRBORNE.contains(t.getUniqueId())) && chest != null && Components.ours(chest)) + " mode=" + (GlideState.always ? "always" : "airborne"));
         to.sendMessage("§eChest: §f" + describe(chest));
         to.sendMessage("§eHand: §f" + describe(hand));
     }
@@ -97,6 +98,8 @@ public final class ElytrasGeyser extends JavaPlugin implements Listener {
         } catch (Throwable ignored) { }
         return b.toString();
     }
+
+    private boolean glideOn() { return getConfig().getString("glide-fix", "airborne").matches("(?i)airborne|always|true"); }
 
     String msg(String key) { return ChatColor.translateAlternateColorCodes('&', getConfig().getString("messages." + key, key)); }
 }
