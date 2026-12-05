@@ -1,0 +1,130 @@
+{
+  "namespace": "pocket_containers",
+
+  // Customizable Elytras for Geyser: pocket (touch) layout of the Bedrock smithing table menu.
+  // Same as the vanilla small chest, except the chest half is swapped for a smithing table when the title has §1§2§3.
+
+  "small_chest_panel@pocket_containers.panel": {
+    "$container_size": 27,
+    "$ce_smithing|default": false,
+    "variables": [
+      {
+        "requires": "(not (($container_title - '§1§2§3') = $container_title))",
+        "$ce_smithing": true
+      }
+    ],
+    "controls": [
+      { "container_gamepad_helpers@common.container_gamepad_helpers": { "layer": 3 } },
+      { "header@pocket_containers.header_area": { "layer": 2 } },
+      { "bg@pocket_containers.background_panel": { "layer": 0 } },
+      {
+        "inventory@pocket_containers.half_screen": {
+          "$container_size": 36,
+          "$pane_collection": "combined_hotbar_and_inventory_items"
+        }
+      },
+      {
+        "container@pocket_containers.half_screen": {
+          "anchor_from": "top_middle",
+          "$pane_collection": "container_items",
+          "ignored": "$ce_smithing"
+        }
+      },
+      {
+        "ce_smithing@pocket_containers.ce_smithing_pocket": {
+          "ignored": "(not $ce_smithing)"
+        }
+      },
+      { "selected_item_details_factory@common.selected_item_details_factory": {} },
+      {
+        "item_lock_notification_factory@common.item_lock_notification_factory": {
+          "$offset": [ 0, "85%" ]
+        }
+      },
+      { "gamepad_cursor@common.gamepad_cursor_button": {} },
+      { "inventory_selected_icon_button@common.inventory_selected_icon_button": {} },
+      { "hold_icon@common.inventory_take_progress_icon_button": {} },
+      { "flying_item_renderer@common.flying_item_renderer": { "layer": 12 } }
+    ]
+  },
+
+  "ce_slot@common.pocket_ui_container_item": {
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "$item_collection_name": "container_items"
+  },
+
+  "ce_smithing_pocket": {
+    "type": "panel",
+    "size": [ "50%", "100%-27px" ],
+    "offset": [ 0, 27 ],
+    "anchor_from": "top_middle",
+    "anchor_to": "top_left",
+    "layer": 1,
+    "controls": [
+      {
+        "recipe": {
+          "type": "panel",
+          "size": [ 156, 76 ],
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "collection_name": "container_items",
+          "controls": [
+            {
+              "icon": {
+                "type": "image",
+                "texture": "textures/ui/smithing_icon",
+                "size": [ 32, 32 ],
+                "offset": [ 0, 0 ],
+                "anchor_from": "top_middle",
+                "anchor_to": "top_middle",
+                "layer": 1
+              }
+            },
+            {
+              "template@pocket_containers.ce_slot": {
+                "collection_index": 10,
+                "offset": [ 0, 44 ],
+                "$cell_overlay_ref": "chest.ce_ghost_template",
+                "$ce_ghost_size": [ 24, 24 ]
+              }
+            },
+            {
+              "base@pocket_containers.ce_slot": {
+                "collection_index": 11,
+                "offset": [ 30, 44 ],
+                "$cell_overlay_ref": "chest.ce_ghost_base",
+                "$ce_ghost_size": [ 24, 24 ]
+              }
+            },
+            {
+              "addition@pocket_containers.ce_slot": {
+                "collection_index": 12,
+                "offset": [ 60, 44 ],
+                "$cell_overlay_ref": "chest.ce_ghost_material",
+                "$ce_ghost_size": [ 24, 24 ]
+              }
+            },
+            {
+              "arrow": {
+                "type": "image",
+                "texture": "textures/ui/arrow_large",
+                "size": [ 22, 15 ],
+                "offset": [ 96, 51 ],
+                "anchor_from": "top_left",
+                "anchor_to": "top_left",
+                "layer": 1
+              }
+            },
+            {
+              "result@pocket_containers.ce_slot": {
+                "collection_index": 16,
+                "offset": [ 128, 44 ]
+              }
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
