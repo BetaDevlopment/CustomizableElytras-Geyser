@@ -30,8 +30,6 @@ import java.util.concurrent.ConcurrentHashMap;
  */
 final class GlideFix implements PacketListener {
     private static final int CHEST_SLOT = 6;   // player inventory window: 5 = head, 6 = chest, 7 = legs, 8 = feet
-    static volatile boolean always = false;
-    static final Set<UUID> AIRBORNE = ConcurrentHashMap.newKeySet();
 
     static void register() {
         PacketEvents.getAPI().getEventManager().registerListener(new GlideFix(), PacketListenerPriority.HIGH);
@@ -41,7 +39,7 @@ final class GlideFix implements PacketListener {
     public void onPacketSend(PacketSendEvent e) {
         if (e.getPacketType() != PacketType.Play.Server.SET_SLOT && e.getPacketType() != PacketType.Play.Server.WINDOW_ITEMS) return;
         if (e.getUser() == null || e.getUser().getUUID() == null) return;
-        if (!always && !AIRBORNE.contains(e.getUser().getUUID())) return;
+        if (!GlideState.always && !GlideState.AIRBORNE.contains(e.getUser().getUUID())) return;
         try { if (!FloodgateApi.getInstance().isFloodgatePlayer(e.getUser().getUUID())) return; } catch (Throwable t) { return; }
 
         if (e.getPacketType() == PacketType.Play.Server.SET_SLOT) {
@@ -63,7 +61,7 @@ final class GlideFix implements PacketListener {
     private static com.github.retrooper.packetevents.protocol.item.ItemStack plain(com.github.retrooper.packetevents.protocol.item.ItemStack pe) {
         if (pe == null) return null;
         ItemStack real = SpigotConversionUtil.toBukkitItemStack(pe);
-        if (real == null || real.getType() != Material.ELYTRA) return null;
+        if (real == null || real.getType() != Material.ELYTRA || !Components.ours(real)) return null;
         ItemStack out = new ItemStack(Material.ELYTRA, real.getAmount());
         ItemMeta from = real.getItemMeta(), to = out.getItemMeta();
         if (from instanceof Damageable d && to instanceof Damageable t) t.setDamage(d.getDamage());

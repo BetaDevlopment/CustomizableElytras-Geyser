@@ -55,6 +55,13 @@ final class Components {
         } catch (Throwable t) { return null; }
     }
 
+    /** "namespace:path" of a Key / NamespacedKey value, or null. */
+    static String keyString(Object key) {
+        if (key == null) return null;
+        try { return (String) key.getClass().getMethod("asString").invoke(key); } catch (Throwable ignored) { }
+        return key.toString();
+    }
+
     static String keyOf(Object keyed) {
         for (String m : new String[]{"key", "getKey"}) {
             try {
@@ -76,4 +83,25 @@ final class Components {
             else unset(base, t);
         }
     }
+
+    static volatile String labelPrefix = "elytratrim:";
+
+    /**
+     * Only elytras from Customizable Elytras (plain, dyed, trimmed or with one of its skins).
+     * Custom elytras from other plugins or packs (ItemsAdder etc.) keep their own look.
+     */
+    static boolean ours(ItemStack i) {
+        String model = Components.keyString(Components.get(i, Components.type("ITEM_MODEL")));
+        if (model != null && !model.equals("minecraft:elytra")) return model.startsWith("nydros_colored_elytras:");
+        org.bukkit.inventory.meta.ItemMeta meta = i.getItemMeta();
+        if (meta == null || !meta.hasCustomModelData()) return true;
+        try {
+            var cmd = meta.getCustomModelDataComponent();
+            for (String m : new String[]{"getFloats", "getFlags", "getColors"})
+                if (!((java.util.List<?>) cmd.getClass().getMethod(m).invoke(cmd)).isEmpty()) return false;
+            for (String str : cmd.getStrings()) if (!str.startsWith(labelPrefix)) return false;
+            return true;
+        } catch (Throwable t) { return false; }
+    }
+
 }
