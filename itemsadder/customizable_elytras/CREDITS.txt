@@ -1,0 +1,6 @@
+Customizable Elytras by PlanetNydro (MIT)
+https://modrinth.com/datapack/nydro-customizable-elytras
+https://github.com/PlanetNydro/Customizable_Elytras_Datapack
+
+ItemsAdder layout by GalaxyModz. Same files as the original resource pack, plus
+assets/minecraft/atlases/blocks.json so trim icons work on 1.21.4 - 1.21.x.

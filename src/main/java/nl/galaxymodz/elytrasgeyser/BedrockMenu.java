@@ -59,7 +59,7 @@ final class BedrockMenu implements Listener {
         open(p);
     }
 
-    // ---------------- main menu ----------------
+    // main menu
     private record Option(String label, SmithingRecipe recipe) {}
 
     void open(Player p) {
@@ -117,7 +117,7 @@ final class BedrockMenu implements Listener {
         p.sendMessage(plugin.msg("applied"));
     }
 
-    // ---------------- trims ----------------
+    // trims
     private void openTrim(Player p) {
         PlayerInventory inv = p.getInventory();
         Map<String, Integer> templates = new LinkedHashMap<>(), materials = new LinkedHashMap<>();
@@ -159,7 +159,7 @@ final class BedrockMenu implements Listener {
         p.sendMessage(plugin.msg("applied"));
     }
 
-    // ---------------- helpers ----------------
+    // helpers
     private static int find(PlayerInventory inv, RecipeChoice c) {
         for (int i = 0; i < inv.getSize(); i++) {
             ItemStack it = inv.getItem(i);
