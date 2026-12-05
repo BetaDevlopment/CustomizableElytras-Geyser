@@ -1,0 +1,129 @@
+{
+  "namespace": "chest",
+
+  // Customizable Elytras for Geyser: draws the Bedrock smithing table menu of the plugin as a smithing table.
+  // The plugin puts the invisible marker §1§2§3 in the title. Any other chest stays exactly the same.
+
+  "small_chest_panel_top_half": {
+    "type": "panel",
+    "size": [ "100%", "50%" ],
+    "offset": [ 0, 12 ],
+    "anchor_to": "top_left",
+    "anchor_from": "top_left",
+    "$ce_smithing|default": false,
+    "variables": [
+      {
+        "requires": "(not (($container_title - '§1§2§3') = $container_title))",
+        "$ce_smithing": true
+      }
+    ],
+    "controls": [
+      { "chest_label@chest.chest_label": {} },
+      {
+        "small_chest_grid@chest.small_chest_grid": {
+          "offset": [ 7, 9 ],
+          "ignored": "$ce_smithing"
+        }
+      },
+      {
+        "ce_smithing@chest.ce_smithing_desktop": {
+          "ignored": "(not $ce_smithing)"
+        }
+      }
+    ]
+  },
+
+  "ce_ghost": {
+    "type": "panel",
+    "$ce_ghost_size|default": [ 16, 16 ],
+    "controls": [
+      {
+        "ghost@$ce_ghost_image": {
+          "size": "$ce_ghost_size",
+          "offset": [ 0, 0 ],
+          "anchor_from": "center",
+          "anchor_to": "center",
+          "bindings": [
+            {
+              "binding_name": "#item_id_aux",
+              "binding_type": "collection",
+              "binding_collection_name": "container_items"
+            },
+            {
+              "binding_type": "view",
+              "source_property_name": "(#item_id_aux = 0)",
+              "target_property_name": "#visible"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "ce_ghost_template@chest.ce_ghost": { "$ce_ghost_image": "smithing_table_2.smithing_input_image_templates" },
+  "ce_ghost_base@chest.ce_ghost": { "$ce_ghost_image": "smithing_table_2.smithing_input_image_armors_and_tools" },
+  "ce_ghost_material@chest.ce_ghost": { "$ce_ghost_image": "smithing_table_2.smithing_material_image_all" },
+
+  "ce_slot@chest.chest_grid_item": {
+    "anchor_from": "top_left",
+    "anchor_to": "top_left"
+  },
+
+  "ce_smithing_desktop": {
+    "type": "panel",
+    "size": [ "100%", "100%" ],
+    "anchor_from": "top_left",
+    "anchor_to": "top_left",
+    "collection_name": "container_items",
+    "controls": [
+      {
+        "icon": {
+          "type": "image",
+          "texture": "textures/ui/smithing_icon",
+          "size": [ 26, 26 ],
+          "offset": [ 7, 11 ],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "layer": 1
+        }
+      },
+      {
+        "template@chest.ce_slot": {
+          "collection_index": 10,
+          "offset": [ 7, 40 ],
+          "$cell_overlay_ref": "chest.ce_ghost_template"
+        }
+      },
+      {
+        "base@chest.ce_slot": {
+          "collection_index": 11,
+          "offset": [ 25, 40 ],
+          "$cell_overlay_ref": "chest.ce_ghost_base"
+        }
+      },
+      {
+        "addition@chest.ce_slot": {
+          "collection_index": 12,
+          "offset": [ 43, 40 ],
+          "$cell_overlay_ref": "chest.ce_ghost_material"
+        }
+      },
+      {
+        "arrow": {
+          "type": "image",
+          "texture": "textures/ui/arrow_large",
+          "size": [ 18, 12 ],
+          "offset": [ 67, 43 ],
+          "anchor_from": "top_left",
+          "anchor_to": "top_left",
+          "layer": 1
+        }
+      },
+      {
+        "result@chest.ce_slot": {
+          "collection_index": 16,
+          "offset": [ 97, 40 ]
+        }
+      }
+    ]
+  }
+}
