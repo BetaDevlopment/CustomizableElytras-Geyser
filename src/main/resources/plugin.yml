@@ -1,0 +1,15 @@
+name: CustomizableElytrasGeyser
+main: nl.galaxymodz.elytrasgeyser.ElytrasGeyser
+version: 1.0.0
+api-version: '1.21'
+authors: [PlanetNydro, GalaxyModz]
+description: Geyser/Bedrock companion for the Customizable Elytras datapack by PlanetNydro. Paper 1.21.4 - 26.x.
+website: https://modrinth.com/datapack/nydro-customizable-elytras
+softdepend: [floodgate, Geyser-Spigot, packetevents]
+commands:
+  elytra:
+    description: Open the elytra skins & trims menu (Bedrock players)
+    usage: /elytra | /elytra reload
+    aliases: [elytras, elytraskin]
+permissions:
+  elytrasgeyser.reload: {description: Reload the config, default: op}
