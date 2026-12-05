@@ -13,11 +13,13 @@ bedrock-smithing:
   smithing-table: true     # open it when a Bedrock player right-clicks a smithing table (also /elytra)
   title: 'Smithing Table'
 
-# Lets Bedrock players fly with skinned/trimmed elytras. Needs Floodgate AND packetevents.
-#   airborne: only while they're in the air they see their own elytra as a plain one. On the ground they see their skin.
+# Needs Floodgate AND packetevents.
+# Bedrock can only glide with a plain vanilla elytra. Newer Geyser builds (Nov 2026+) therefore show every worn
+# elytra as a plain one, which hides the skins. With packetevents the plugin fixes that: Bedrock players see
+# the skins on themselves and on others, and only get a plain elytra when they need it to fly.
+#   airborne: only while they're in the air they see their own elytra as a plain one (so they can glide).
 #   always:   they always see their own elytra as a plain one.
-#   off:      no fix, Bedrock players can't fly with skinned elytras.
-# Other players always see the real skin and trim.
+#   off:      never plain, skins always show, but Bedrock players can't fly with skinned elytras.
 glide-fix: airborne
 
 messages:

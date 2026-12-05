@@ -5,7 +5,7 @@
 <h1 align="center">Customizable Elytras for Geyser</h1>
 
 <p align="center">
-  Bedrock support for PlanetNydro's Customizable Elytras. Java 1.21.4 - 26.3.
+  Bedrock support for PlanetNydro's Customizable Elytras. Releases for 1.21.4 and 26.x.
 </p>
 
 <p align="center">
@@ -93,33 +93,44 @@ In total that's 24 skins (including dyed and plain), 18 trim patterns and 11 tri
 
 ## Downloads
 
-Everything is on the [latest release](../../releases/latest).
+There are two releases, pick the one for your server version:
+
+| Release | For | Tested on |
+|---|---|---|
+| **1.21.4** | Paper 1.21.4 | 1.21.4 |
+| **26.x** | Paper 26.1 and newer | 26.1.2 |
+
+Both come from the [releases page](../../releases) and have the same files, only the datapack is different:
 
 | File | What it is | Where it goes |
 |---|---|---|
-| `CustomizableElytrasGeyser-1.1.1.jar` | Companion plugin | `plugins/` |
+| `CustomizableElytrasGeyser-1.2.0.jar` | Companion plugin (same jar in both releases) | `plugins/` |
 | `CustomizableElytras_Geyser.mcpack` | Bedrock resource pack | `plugins/Geyser-Spigot/packs/` |
 | `customizable_elytras.json` | Geyser item mappings | `plugins/Geyser-Spigot/custom_mappings/` |
 | `CustomizableElytras-ItemsAdder.zip` | Java resource pack as an ItemsAdder contents folder (optional) | `plugins/ItemsAdder/contents/` |
-| `CustomizableElytras_datapack_1.21.4.zip` | The datapack, fixed for 1.21.4 (only for 1.21.4 servers) | `world/datapacks/` |
+| `CustomizableElytras_datapack_1.21.4.zip` **or** `CustomizableElytras_datapack_26.x.zip` | The datapack for your version | `world/datapacks/` |
 
-You still need the original datapack (and the Java resource pack, unless you use the ItemsAdder version) from [Modrinth](https://modrinth.com/datapack/nydro-customizable-elytras).
+Don't mix them up: the 26.x datapack doesn't fully load on 1.21.4 (the Poisonous Polytra, dragon, phantom and vex wing recipes and dyeing fail), and the 1.21.4 one doesn't fully load on 26.x. The 1.21.4 version is the same datapack with only those parts changed: the item names use the 1.21.4 text format, and dyeing goes through the vanilla armor dye recipe (elytra is added to the `dyeable` tag). The 26.x one is the original datapack by PlanetNydro, unchanged.
 
-On **1.21.4** use `CustomizableElytras_datapack_1.21.4.zip` instead of the newest datapack. The newest one is made for 26.x, and on 1.21.4 the Poisonous Polytra, dragon, phantom and vex wing recipes and elytra dyeing don't load. The 1.21.4 version is the same datapack with only those parts changed: the item names use the 1.21.4 text format, and dyeing goes through the vanilla armor dye recipe (elytra is added to the `dyeable` tag).
+If you don't use the ItemsAdder version, you also need the Java resource pack from [Modrinth](https://modrinth.com/datapack/nydro-customizable-elytras).
+
+### Other versions
+
+Need it for a version that isn't listed, or doesn't work on yours? [Open an issue](../../issues/new) with your server version (the `This server is running Paper version ...` line from your log) and I'll look at making a release for it.
 
 ## Requirements
 
-- Paper 1.21.4 - 26.3 (or a fork of Paper)
+- Paper 1.21.4 or 26.x (or a fork of Paper)
 - Java 21
 - The Customizable Elytras datapack for your version
 - Geyser with `enable-custom-content: true`
 - Floodgate, for the Bedrock smithing table and the glide fix
-- packetevents, optional, only needed for the glide fix
+- packetevents, strongly recommended. Needed to fly with skinned elytras on Bedrock, and on Geyser builds from November 2026 and newer also needed to see worn skins at all (see How it works)
 
 ## Setup
 
-1. Put the datapack in your world's `datapacks` folder. Set the Java resource pack as your server resource pack, or use the ItemsAdder version (see below).
-2. Put the plugin jar in `plugins/`. If you want Bedrock players to be able to fly with skinned elytras, also install [packetevents](https://modrinth.com/plugin/packetevents).
+1. Put the datapack for your version in your world's `datapacks` folder. Set the Java resource pack as your server resource pack, or use the ItemsAdder version (see below).
+2. Put the plugin jar in `plugins/` and install [packetevents](https://modrinth.com/plugin/packetevents).
 3. Put the `.mcpack` in `plugins/Geyser-Spigot/packs/`.
 4. Put `customizable_elytras.json` in `plugins/Geyser-Spigot/custom_mappings/`.
 5. Turn on custom content in Geyser's `config.yml` (on newer Geyser versions it's under `gameplay:`):
@@ -152,6 +163,7 @@ For Bedrock:
 - **Smithing table.** The Bedrock client checks smithing ingredients itself and refuses anything it doesn't know ([GeyserMC/Geyser#4706](https://github.com/GeyserMC/Geyser/issues/4706)), so dyes, sugar, a clock etc. can't go in the real smithing table, and elytras can't be trimmed there. So when a Bedrock player right-clicks a smithing table, the plugin opens its own smithing table instead. Same slots (template, base, addition, result), you drag the items in yourself, the result shows up right away and taking it uses one of each, like vanilla. Shift-click works, and your items come back when you close it. The server works out the result with every smithing recipe it has: the elytra skins, trims, netherite upgrades and recipes from other plugins or datapacks. Java players keep the normal smithing table.
 - **How it looks.** The Bedrock pack draws this menu as a smithing table, with the hammer icon, slot icons and arrow, on both the desktop and the touch layout. It only does that for this menu (the plugin puts an invisible marker in the title), every other chest looks normal. If the UI part doesn't load for some reason, players get the same menu as a small chest with the slots in the same spots, so it always works.
 - **Flying.** Bedrock only lets you glide if the item in your own chest slot is a plain vanilla elytra. There's no way around that check, so with packetevents installed the plugin sends a Bedrock player their own chest slot as a plain elytra (same durability, enchants and name) while they're in the air. Once they land they see their own skin again. Other players always see the real skin and trim, and the actual item on the server is never touched. Set `glide-fix: always` if you'd rather have it plain all the time. This only touches elytras from Customizable Elytras: custom elytras from other plugins or packs (ItemsAdder and so on) are left alone, so they keep their own look.
+- **Newer Geyser builds.** Since November 2026 Geyser shows every elytra (anything with the `glider` component) in a chest slot as a plain Bedrock elytra, for the wearer and for everyone watching, so Bedrock players can glide with custom gliders ([GeyserMC/Geyser#6862](https://github.com/GeyserMC/Geyser/pull/6862)). That hides the skins. With packetevents the plugin removes the `glider` component from the packets Bedrock players get, so Geyser shows the skin again, and only gives them a plain elytra when they're in the air. Without packetevents, worn skins look plain on those Geyser builds.
 
 ## Commands
 
@@ -196,6 +208,8 @@ messages: ...                     # chat messages
 
 **Trims show on the icon but not on the wings.** The plugin isn't installed, or `trim-labels` is turned off.
 
+**Worn elytras look plain on Bedrock (icon in the inventory is fine).** You're on a newer Geyser build. Install packetevents, the plugin fixes it (see How it works).
+
 **Bedrock players can't fly with a skinned elytra.** Install packetevents and Floodgate and don't set `glide-fix` to `off`. If gliding sometimes doesn't start, try `glide-fix: always`.
 
 **No result in the Bedrock smithing table.** Check the datapack is loaded with `/datapack list`. A red barrier in the middle means there's no recipe for those items.
@@ -229,7 +243,8 @@ Run it again if PlanetNydro adds new skins.
 | `src/main/java/.../Components.java` | Reflection bridge to Paper's data component API |
 | `geyser/` | Bedrock pack and Geyser mappings |
 | `itemsadder/` | Java resource pack as an ItemsAdder contents folder |
-| `datapack-1.21.4/` | The datapack with fixes for 1.21.4 |
+| `datapacks/1.21.4/` | The datapack, fixed for 1.21.4 |
+| `datapacks/26.x/` | The original datapack for 26.x |
 | `tools/generate.py` | Generates the Bedrock pack and mappings |
 | `tools/bedrock_ui/` | Bedrock UI files that make the plugin's menu look like a smithing table |
 | `images/` | Images for this readme |
@@ -242,7 +257,7 @@ Run it again if PlanetNydro adds new skins.
 
 If you like the elytras, go support PlanetNydro on [Modrinth](https://modrinth.com/datapack/nydro-customizable-elytras).
 
-Questions or problems? Open an issue, mail support@galaxymodz.com or find me on Discord (GalaxyModz).
+Questions, problems or another version needed? [Open an issue](../../issues), mail support@galaxymodz.com or find me on Discord (GalaxyModz).
 
 ## License
 
