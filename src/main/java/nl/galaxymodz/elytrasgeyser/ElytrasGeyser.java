@@ -22,6 +22,7 @@ public final class ElytrasGeyser extends JavaPlugin implements Listener {
     public void onEnable() {
         saveDefaultConfig();
         labels = new TrimLabels(getConfig().getString("trim-label-prefix", "elytratrim:"));
+        Components.labelPrefix = getConfig().getString("trim-label-prefix", "elytratrim:");
         if (!Components.available()) getLogger().warning("Paper data component API not found - trims on Bedrock wings and the Bedrock smithing table are disabled.");
 
         long every = Math.max(5, getConfig().getInt("trim-label-interval-ticks", 20));
@@ -40,10 +41,10 @@ public final class ElytrasGeyser extends JavaPlugin implements Listener {
             if (!floodgate) getLogger().info("Glide fix off: Floodgate is not installed.");
             else if (!Bukkit.getPluginManager().isPluginEnabled("packetevents")) getLogger().info("Glide fix off: install packetevents to let Bedrock players fly with skinned or trimmed elytras.");
             else {
-                GlideFix.always = glide.equals("always");
+                GlideState.always = glide.equals("always");
                 GlideFix.register();
-                if (!GlideFix.always) Bukkit.getScheduler().runTaskTimer(this, new AirWatcher(), 1, 1);
-                getLogger().info("packetevents found: glide fix on for Bedrock players (" + (GlideFix.always ? "always" : "airborne") + ").");
+                if (!GlideState.always) Bukkit.getScheduler().runTaskTimer(this, new AirWatcher(), 1, 1);
+                getLogger().info("packetevents found: glide fix on for Bedrock players (" + (GlideState.always ? "always" : "airborne") + ").");
             }
         }
     }
@@ -53,6 +54,12 @@ public final class ElytrasGeyser extends JavaPlugin implements Listener {
         if (args.length == 1 && args[0].equalsIgnoreCase("reload")) {
             if (!sender.hasPermission("elytrasgeyser.reload")) { sender.sendMessage(msg("no-permission")); return true; }
             reloadConfig(); sender.sendMessage(msg("reloaded")); return true;
+        }
+        if (args.length >= 1 && args[0].equalsIgnoreCase("debug")) {
+            if (!sender.hasPermission("elytrasgeyser.reload")) { sender.sendMessage(msg("no-permission")); return true; }
+            Player t = args.length >= 2 ? Bukkit.getPlayerExact(args[1]) : (sender instanceof Player sp ? sp : null);
+            if (t == null) { sender.sendMessage("Player not found."); return true; }
+            debug(sender, t); return true;
         }
         if (!(sender instanceof Player p)) { sender.sendMessage(msg("player-only")); return true; }
         if (menu == null) { p.sendMessage(msg("menu-unavailable")); return true; }
@@ -64,6 +71,31 @@ public final class ElytrasGeyser extends JavaPlugin implements Listener {
     @Override
     public void onDisable() {
         if (menu != null) ((SmithingMenu) menu).closeAll();
+    }
+
+    private void debug(CommandSender to, Player t) {
+        org.bukkit.inventory.ItemStack chest = t.getInventory().getChestplate();
+        org.bukkit.inventory.ItemStack hand = t.getInventory().getItemInMainHand();
+        to.sendMessage("§6[ElytrasGeyser debug] §f" + t.getName() + " bedrock=" + SmithingMenu.bedrock(t)
+                + " onGround=" + t.isOnGround() + " gliding=" + t.isGliding()
+                + " plainForSelf=" + ((GlideState.always || GlideState.AIRBORNE.contains(t.getUniqueId())) && chest != null && Components.ours(chest)) + " mode=" + (GlideState.always ? "always" : "airborne"));
+        to.sendMessage("§eChest: §f" + describe(chest));
+        to.sendMessage("§eHand: §f" + describe(hand));
+    }
+
+    private static String describe(org.bukkit.inventory.ItemStack i) {
+        if (i == null || i.getType().isAir()) return "empty";
+        StringBuilder b = new StringBuilder(i.getType().name());
+        Object model = Components.get(i, Components.type("ITEM_MODEL"));
+        b.append(" item_model=").append(Components.keyString(model));
+        b.append(" fromThisPack=").append(i.getType() == org.bukkit.Material.ELYTRA && Components.ours(i));
+        b.append(" trim=").append(Components.trimPattern(i));
+        b.append(" dyed=").append(Components.has(i, Components.type("DYED_COLOR")));
+        try {
+            org.bukkit.inventory.meta.ItemMeta m = i.getItemMeta();
+            b.append(" cmd=").append(m != null && m.hasCustomModelData() ? m.getCustomModelDataComponent().getStrings() : "[]");
+        } catch (Throwable ignored) { }
+        return b.toString();
     }
 
     String msg(String key) { return ChatColor.translateAlternateColorCodes('&', getConfig().getString("messages." + key, key)); }

@@ -97,12 +97,15 @@ Everything is on the [latest release](../../releases/latest).
 
 | File | What it is | Where it goes |
 |---|---|---|
-| `CustomizableElytrasGeyser-1.1.0.jar` | Companion plugin | `plugins/` |
+| `CustomizableElytrasGeyser-1.1.1.jar` | Companion plugin | `plugins/` |
 | `CustomizableElytras_Geyser.mcpack` | Bedrock resource pack | `plugins/Geyser-Spigot/packs/` |
 | `customizable_elytras.json` | Geyser item mappings | `plugins/Geyser-Spigot/custom_mappings/` |
 | `CustomizableElytras-ItemsAdder.zip` | Java resource pack as an ItemsAdder contents folder (optional) | `plugins/ItemsAdder/contents/` |
+| `CustomizableElytras_datapack_1.21.4.zip` | The datapack, fixed for 1.21.4 (only for 1.21.4 servers) | `world/datapacks/` |
 
 You still need the original datapack (and the Java resource pack, unless you use the ItemsAdder version) from [Modrinth](https://modrinth.com/datapack/nydro-customizable-elytras).
+
+On **1.21.4** use `CustomizableElytras_datapack_1.21.4.zip` instead of the newest datapack. The newest one is made for 26.x, and on 1.21.4 the Poisonous Polytra, dragon, phantom and vex wing recipes and elytra dyeing don't load. The 1.21.4 version is the same datapack with only those parts changed: the item names use the 1.21.4 text format, and dyeing goes through the vanilla armor dye recipe (elytra is added to the `dyeable` tag).
 
 ## Requirements
 
@@ -148,7 +151,7 @@ For Bedrock:
 - **Trims.** Geyser can read the trim material but not the pattern. The plugin writes the pattern on the item as a custom model data string (`elytratrim:<pattern>`) and the mapping checks for both, e.g. material gold + pattern bolt. Java doesn't use this string so it doesn't change anything there.
 - **Smithing table.** The Bedrock client checks smithing ingredients itself and refuses anything it doesn't know ([GeyserMC/Geyser#4706](https://github.com/GeyserMC/Geyser/issues/4706)), so dyes, sugar, a clock etc. can't go in the real smithing table, and elytras can't be trimmed there. So when a Bedrock player right-clicks a smithing table, the plugin opens its own smithing table instead. Same slots (template, base, addition, result), you drag the items in yourself, the result shows up right away and taking it uses one of each, like vanilla. Shift-click works, and your items come back when you close it. The server works out the result with every smithing recipe it has: the elytra skins, trims, netherite upgrades and recipes from other plugins or datapacks. Java players keep the normal smithing table.
 - **How it looks.** The Bedrock pack draws this menu as a smithing table, with the hammer icon, slot icons and arrow, on both the desktop and the touch layout. It only does that for this menu (the plugin puts an invisible marker in the title), every other chest looks normal. If the UI part doesn't load for some reason, players get the same menu as a small chest with the slots in the same spots, so it always works.
-- **Flying.** Bedrock only lets you glide if the item in your own chest slot is a plain vanilla elytra. There's no way around that check, so with packetevents installed the plugin sends a Bedrock player their own chest slot as a plain elytra (same durability, enchants and name) while they're in the air. Once they land they see their own skin again. Other players always see the real skin and trim, and the actual item on the server is never touched. Set `glide-fix: always` if you'd rather have it plain all the time.
+- **Flying.** Bedrock only lets you glide if the item in your own chest slot is a plain vanilla elytra. There's no way around that check, so with packetevents installed the plugin sends a Bedrock player their own chest slot as a plain elytra (same durability, enchants and name) while they're in the air. Once they land they see their own skin again. Other players always see the real skin and trim, and the actual item on the server is never touched. Set `glide-fix: always` if you'd rather have it plain all the time. This only touches elytras from Customizable Elytras: custom elytras from other plugins or packs (ItemsAdder and so on) are left alone, so they keep their own look.
 
 ## Commands
 
@@ -156,6 +159,7 @@ For Bedrock:
 |---|---|
 | `/elytra` (`/elytras`, `/elytraskin`) | Opens the smithing table for Bedrock players, without needing a block |
 | `/elytra reload` | Reloads the config. Permission `elytrasgeyser.reload` (op by default) |
+| `/elytra debug [player]` | Shows what the plugin sees on a player's elytra (skin, trim, on ground, glide fix). Same permission |
 
 Bedrock players get it when they right-click any smithing table. Sneak + right-click with an item in your hand places the item, like vanilla.
 
@@ -225,6 +229,7 @@ Run it again if PlanetNydro adds new skins.
 | `src/main/java/.../Components.java` | Reflection bridge to Paper's data component API |
 | `geyser/` | Bedrock pack and Geyser mappings |
 | `itemsadder/` | Java resource pack as an ItemsAdder contents folder |
+| `datapack-1.21.4/` | The datapack with fixes for 1.21.4 |
 | `tools/generate.py` | Generates the Bedrock pack and mappings |
 | `tools/bedrock_ui/` | Bedrock UI files that make the plugin's menu look like a smithing table |
 | `images/` | Images for this readme |

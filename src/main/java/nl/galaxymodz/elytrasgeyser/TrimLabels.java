@@ -30,6 +30,7 @@ final class TrimLabels {
 
     /** @return true when the item was changed */
     boolean fix(ItemStack item) {
+        if (!Components.ours(item)) return false;   // leave custom elytras from other packs alone
         String pattern = Components.trimPattern(item);
         String want = pattern == null ? null : prefix + pattern.substring(pattern.indexOf(':') + 1);
         ItemMeta meta = item.getItemMeta();
