@@ -23,13 +23,62 @@
 It only works on Java though, so I made this port to get it working for Bedrock players on Geyser servers too. It has:
 
 - A Bedrock pack + Geyser mappings, so all skins, colours, trims and the broken look show up on Bedrock with the same textures
-- A small companion plugin that gives Bedrock players a menu to apply skins and trims, since they can't use these smithing recipes
+- A companion plugin that gives Bedrock players a working smithing table, since the real one on Bedrock refuses these recipes
 - A fix so Bedrock players can actually fly with a skinned or trimmed elytra (needs packetevents)
 - An ItemsAdder version of the Java resource pack, if your server uses ItemsAdder
 
 This is not an official release from PlanetNydro, all credit for the original goes to them.
 
-## Screenshots
+## The datapack
+
+Quick rundown of what the original datapack does, so you know what you're getting. Images on this part are from the [Modrinth page](https://modrinth.com/datapack/nydro-customizable-elytras/gallery) by PlanetNydro.
+
+<p align="center"><img src="https://cdn.modrinth.com/data/aaufBgWC/images/f48be125e863afaaec4f1f97f6587a2237f904fa.png" alt="Elytra inventory textures" width="600"></p>
+
+**Dyeing.** You can dye an elytra in a crafting table, the same way you dye leather armor. Mix dyes for any colour you want. Dye washes off in a cauldron.
+
+**Skins.** Put an elytra in a smithing table with one of the items below to give it a skin. Unlike dye, a skin replaces your cape texture. No smithing template is needed.
+
+**Trims.** Elytras can take armor trims like any other armor piece, and trims work on top of skins too. Some skins have their own design, so a trim might not line up perfectly on those.
+
+**Legacy colours.** The 16 coloured elytras from the first version of the datapack are still there as skins. They're more vibrant than dyed elytras, and you don't need phantom membrane for them anymore.
+
+<p align="center">
+  <img src="https://cdn.modrinth.com/data/aaufBgWC/images/8d7014aeb7ae8a8752585a2b0d2eb0e29b0510eb_350.webp" alt="Legacy elytras" width="32%">
+  <img src="https://cdn.modrinth.com/data/aaufBgWC/images/cb87d761acce1bf0ba4d50c97be814bcce3eff32_350.webp" alt="Dyed elytras" width="32%">
+  <img src="https://cdn.modrinth.com/data/aaufBgWC/images/190710617498b26636f509ec6cfd376ddbe95e43_350.webp" alt="Elytra trims" width="32%">
+</p>
+<p align="center"><sub>Legacy colours, dyed elytras and trims</sub></p>
+
+<p align="center"><img src="https://cdn.modrinth.com/data/aaufBgWC/images/93a89d9d8eedd0511dc5ef8b17cc19ae3558de65_350.webp" alt="Elytra skins" width="60%"></p>
+<p align="center"><sub>The special skins</sub></p>
+
+<p align="center"><img src="https://cdn.modrinth.com/data/aaufBgWC/images/0cbe49ca61f980221887c930e06a0ff2f6a51727.png" alt="Legacy vs dyed" width="600"></p>
+<p align="center"><sub>Legacy skins vs dyed. Legacy is more vibrant, dye gives you way more freedom.</sub></p>
+
+### Smithing recipes
+
+Elytra + one of these items in a smithing table:
+
+| Item | Result |
+|---|---|
+| Any of the 16 dyes | Legacy elytra in that colour |
+| Sugar | Agnes Race (race suit) |
+| Poisonous Potato | Poisonous Polytra |
+| Dragon's Breath | Dragon wings |
+| Phantom Membrane | Phantom wings |
+| Iron Sword | Vex wings |
+| Nothing | Removes the skin |
+| Clock | Removes the trim |
+
+<p align="center">
+  <img src="https://cdn.modrinth.com/data/aaufBgWC/images/276e8343fd84e705170ee52c9537bee8108854cf.png" alt="Legacy colour recipes" width="49%">
+  <img src="https://cdn.modrinth.com/data/aaufBgWC/images/09645a1591c2348731173169944cef78a8f6c767.png" alt="Skin recipes" width="49%">
+</p>
+
+On Bedrock it works the same way, with the same items, in the plugin's own smithing table (see below).
+
+## Bedrock screenshots
 
 <p align="center"><img src="images/skins.png" alt="All skins"></p>
 <p align="center"><sub>All skins and colours: 16 legacy colours, Agnes Race, Poisonous Polytra, dragon, phantom and vex wings, dyed and plain</sub></p>
@@ -48,7 +97,7 @@ Everything is on the [latest release](../../releases/latest).
 
 | File | What it is | Where it goes |
 |---|---|---|
-| `CustomizableElytrasGeyser-1.0.0.jar` | Companion plugin | `plugins/` |
+| `CustomizableElytrasGeyser-1.1.0.jar` | Companion plugin | `plugins/` |
 | `CustomizableElytras_Geyser.mcpack` | Bedrock resource pack | `plugins/Geyser-Spigot/packs/` |
 | `customizable_elytras.json` | Geyser item mappings | `plugins/Geyser-Spigot/custom_mappings/` |
 | `CustomizableElytras-ItemsAdder.zip` | Java resource pack as an ItemsAdder contents folder (optional) | `plugins/ItemsAdder/contents/` |
@@ -61,7 +110,7 @@ You still need the original datapack (and the Java resource pack, unless you use
 - Java 21
 - The Customizable Elytras datapack for your version
 - Geyser with `enable-custom-content: true`
-- Floodgate, for the Bedrock menu and the glide fix
+- Floodgate, for the Bedrock smithing table and the glide fix
 - packetevents, optional, only needed for the glide fix
 
 ## Setup
@@ -97,28 +146,30 @@ For Bedrock:
 - **Broken elytras** get the broken icon, same as Java.
 - **Dyed elytras.** Geyser can see that an elytra is dyed, but not what colour. So Bedrock shows the dyed design in its default white.
 - **Trims.** Geyser can read the trim material but not the pattern. The plugin writes the pattern on the item as a custom model data string (`elytratrim:<pattern>`) and the mapping checks for both, e.g. material gold + pattern bolt. Java doesn't use this string so it doesn't change anything there.
-- **Menu.** Bedrock can't use custom smithing ingredients ([GeyserMC/Geyser#4706](https://github.com/GeyserMC/Geyser/issues/4706)) and can't trim an elytra in the smithing table. So when a Bedrock player right-clicks a smithing table while holding an elytra (or types `/elytra`) they get a form instead. It reads the recipes from the datapack on your server, so the costs are the same as on Java.
-- **Flying.** Bedrock only lets you glide if the item in your own chest slot is a plain vanilla elytra. With packetevents installed, the plugin sends each Bedrock player their own chest slot as a plain elytra (same durability, enchants and name). Other players still see the real skin and trim, and the actual item on the server is never touched.
+- **Smithing table.** The Bedrock client checks smithing ingredients itself and refuses anything it doesn't know ([GeyserMC/Geyser#4706](https://github.com/GeyserMC/Geyser/issues/4706)), so dyes, sugar, a clock etc. can't go in the real smithing table, and elytras can't be trimmed there. So when a Bedrock player right-clicks a smithing table, the plugin opens its own smithing table instead. Same slots (template, base, addition, result), you drag the items in yourself, the result shows up right away and taking it uses one of each, like vanilla. Shift-click works, and your items come back when you close it. The server works out the result with every smithing recipe it has: the elytra skins, trims, netherite upgrades and recipes from other plugins or datapacks. Java players keep the normal smithing table.
+- **How it looks.** The Bedrock pack draws this menu as a smithing table, with the hammer icon, slot icons and arrow, on both the desktop and the touch layout. It only does that for this menu (the plugin puts an invisible marker in the title), every other chest looks normal. If the UI part doesn't load for some reason, players get the same menu as a small chest with the slots in the same spots, so it always works.
+- **Flying.** Bedrock only lets you glide if the item in your own chest slot is a plain vanilla elytra. There's no way around that check, so with packetevents installed the plugin sends a Bedrock player their own chest slot as a plain elytra (same durability, enchants and name) while they're in the air. Once they land they see their own skin again. Other players always see the real skin and trim, and the actual item on the server is never touched. Set `glide-fix: always` if you'd rather have it plain all the time.
 
 ## Commands
 
 | Command | Description |
 |---|---|
-| `/elytra` (`/elytras`, `/elytraskin`) | Opens the skins and trims menu for Bedrock players. Hold the elytra in your main hand. |
+| `/elytra` (`/elytras`, `/elytraskin`) | Opens the smithing table for Bedrock players, without needing a block |
 | `/elytra reload` | Reloads the config. Permission `elytrasgeyser.reload` (op by default) |
 
-Bedrock players can also right-click a smithing table while holding an elytra. Sneak + right-click opens the normal smithing table.
+Bedrock players get it when they right-click any smithing table. Sneak + right-click with an item in your hand places the item, like vanilla.
 
 ## Config
 
 ```yaml
 trim-labels: true                 # writes the trim pattern on elytras for Bedrock
 trim-label-prefix: 'elytratrim:'  # has to match the mappings
-bedrock-menu:
-  enabled: true                   # /elytra for Bedrock players
-  smithing-table: true            # menu when right-clicking a smithing table with an elytra
-glide-fix: true                   # needs Floodgate + packetevents
-messages: ...                     # all the menu texts
+bedrock-smithing:
+  enabled: true                   # Bedrock smithing table (needs Floodgate)
+  smithing-table: true            # open it when right-clicking a smithing table (/elytra always works)
+  title: 'Smithing Table'
+glide-fix: airborne               # airborne, always or off. Needs Floodgate + packetevents
+messages: ...                     # chat messages
 ```
 
 ## Java vs Bedrock
@@ -129,8 +180,8 @@ messages: ...                     # all the menu texts
 | Broken look | Yes | Yes |
 | Trims | Yes | Yes, with the plugin |
 | Dyed elytras | Any colour | Default colour only |
-| Applying skins and trims | Smithing table | `/elytra` or smithing table menu |
-| Flying with a skinned elytra | Yes | Yes, with packetevents |
+| Applying skins and trims | Smithing table | Smithing table (plugin version) |
+| Flying with a skinned elytra | Yes | Yes, with packetevents (your own wings look plain while flying) |
 | Capes on a plain elytra | Yes | Yes |
 
 ## Troubleshooting
@@ -141,9 +192,11 @@ messages: ...                     # all the menu texts
 
 **Trims show on the icon but not on the wings.** The plugin isn't installed, or `trim-labels` is turned off.
 
-**Bedrock players can't fly with a skinned elytra.** Install packetevents and Floodgate and keep `glide-fix: true`.
+**Bedrock players can't fly with a skinned elytra.** Install packetevents and Floodgate and don't set `glide-fix` to `off`. If gliding sometimes doesn't start, try `glide-fix: always`.
 
-**The menu is empty.** The datapack isn't loaded, check `/datapack list`.
+**No result in the Bedrock smithing table.** Check the datapack is loaded with `/datapack list`. A red barrier in the middle means there's no recipe for those items.
+
+**The Bedrock smithing table looks like a chest.** The UI part of the pack didn't load. Check the `.mcpack` is the newest one, and that no other pack on the server also changes `chest_screen.json` or `pocket_containers.json`. It still works like this, it just looks different.
 
 **Trim icons are purple and black on Java with ItemsAdder.** Make sure `blocks.json` from the ItemsAdder folder made it into the generated pack.
 
@@ -166,17 +219,19 @@ Run it again if PlanetNydro adds new skins.
 |---|---|
 | `src/main/java/.../ElytrasGeyser.java` | Startup, `/elytra`, config |
 | `src/main/java/.../TrimLabels.java` | Writes the trim pattern on elytras for Geyser |
-| `src/main/java/.../BedrockMenu.java` | Bedrock forms for skins and trims |
+| `src/main/java/.../SmithingMenu.java` | Smithing table for Bedrock players |
+| `src/main/java/.../AirWatcher.java` | Checks when Bedrock players are in the air, for the glide fix |
 | `src/main/java/.../GlideFix.java` | Lets Bedrock players fly with skinned elytras |
 | `src/main/java/.../Components.java` | Reflection bridge to Paper's data component API |
 | `geyser/` | Bedrock pack and Geyser mappings |
 | `itemsadder/` | Java resource pack as an ItemsAdder contents folder |
 | `tools/generate.py` | Generates the Bedrock pack and mappings |
+| `tools/bedrock_ui/` | Bedrock UI files that make the plugin's menu look like a smithing table |
 | `images/` | Images for this readme |
 
 ## Credits
 
-- Original datapack, resource pack, textures and idea: [PlanetNydro](https://github.com/PlanetNydro) ([Modrinth](https://modrinth.com/datapack/nydro-customizable-elytras), [GitHub](https://github.com/PlanetNydro/Customizable_Elytras_Datapack), [Planet Minecraft](https://www.planetminecraft.com/data-pack/customizable-elytras-1-21-4/))
+- Original datapack, resource pack, textures, Modrinth images and idea: [PlanetNydro](https://github.com/PlanetNydro) ([Modrinth](https://modrinth.com/datapack/nydro-customizable-elytras), [GitHub](https://github.com/PlanetNydro/Customizable_Elytras_Datapack), [Planet Minecraft](https://www.planetminecraft.com/data-pack/customizable-elytras-1-21-4/))
 - Race Suit (Agnes Race) skin: from the Eerie Mojang Office Party event server by Blockworks
 - Bedrock port, plugin and ItemsAdder version: GalaxyModz
 

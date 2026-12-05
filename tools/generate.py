@@ -105,10 +105,13 @@ for key, model, name, wings, icon, icon_b in [VANILLA, DYED] + skins:
 json.dump({'resource_pack_name': 'nydro_elytras', 'texture_name': 'atlas.items', 'texture_data': itx}, open(f'{RP}/textures/item_texture.json', 'w'), separators=(',', ':'))
 lang = '\n'.join(f'item.{BNS}:{e["bedrock_identifier"].split(":")[1]}.name={e["display_name"]}' for e in mapping['items']['minecraft:elytra'])
 open(f'{RP}/texts/en_US.lang', 'w').write(lang + '\n'); json.dump(['en_US'], open(f'{RP}/texts/languages.json', 'w'))
-ver = [1, 0, 0]
+ver = [1, 1, 0]
 json.dump({'format_version': 2, 'header': {'name': 'Customizable Elytras (Geyser)', 'description': 'Bedrock port of Customizable Elytras by PlanetNydro - port by GalaxyModz',
            'uuid': str(uuid.uuid5(uuid.NAMESPACE_DNS, 'galaxymodz.nydro-elytras.header')), 'version': ver, 'min_engine_version': [1, 21, 0]},
            'modules': [{'type': 'resources', 'uuid': str(uuid.uuid5(uuid.NAMESPACE_DNS, 'galaxymodz.nydro-elytras.res')), 'version': ver}]}, open(f'{RP}/manifest.json', 'w'), indent=1)
 shutil.copyfile(SRC + '/pack.png', RP + '/pack_icon.png')
+# smithing table look for the plugin's Bedrock smithing menu (tools/bedrock_ui next to this script)
+UI = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bedrock_ui')
+if os.path.isdir(UI): shutil.copytree(UI, RP + '/ui', dirs_exist_ok=True)
 json.dump(mapping, open(OUT + '/customizable_elytras.json', 'w'), separators=(',', ':'))
 print('skins', len(skins) + 2, 'patterns', len(PATS), 'materials', len(MATS), 'bedrock items', n_items)
