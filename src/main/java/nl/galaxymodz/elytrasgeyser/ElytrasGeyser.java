@@ -16,28 +16,35 @@ import org.bukkit.plugin.java.JavaPlugin;
 public final class ElytrasGeyser extends JavaPlugin implements Listener {
 
     private TrimLabels labels;
-    private Object menu;      // BedrockMenu, only when Floodgate is installed
+    private Object menu;      // SmithingMenu, only when Floodgate is installed
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
         labels = new TrimLabels(getConfig().getString("trim-label-prefix", "elytratrim:"));
-        if (!Components.available()) getLogger().warning("Paper data component API not found - trims on Bedrock wings and the Bedrock menu are disabled.");
+        if (!Components.available()) getLogger().warning("Paper data component API not found - trims on Bedrock wings and the Bedrock smithing table are disabled.");
 
         long every = Math.max(5, getConfig().getInt("trim-label-interval-ticks", 20));
         if (getConfig().getBoolean("trim-labels", true) && Components.available())
             Bukkit.getScheduler().runTaskTimer(this, () -> { for (Player p : Bukkit.getOnlinePlayers()) labels.sync(p); }, every, every);
 
         boolean floodgate = Bukkit.getPluginManager().isPluginEnabled("floodgate");
-        if (floodgate && getConfig().getBoolean("bedrock-menu.enabled", true) && Components.available()) {
-            BedrockMenu m = new BedrockMenu(this, labels); menu = m;
+        if (floodgate && getConfig().getBoolean("bedrock-smithing.enabled", true) && Components.available()) {
+            SmithingMenu m = new SmithingMenu(this, labels); menu = m;
             getServer().getPluginManager().registerEvents(m, this);
-            getLogger().info("Floodgate found: Bedrock players get the elytra menu (/elytra or right-click a smithing table).");
+            getLogger().info("Floodgate found: Bedrock players get their own smithing table (right-click a smithing table or /elytra).");
         }
-        if (getConfig().getBoolean("glide-fix", true)) {
+        String glide = getConfig().getString("glide-fix", "airborne").toLowerCase(java.util.Locale.ROOT);
+        if (glide.equals("true")) glide = "airborne";
+        if (!glide.equals("false") && !glide.equals("off")) {
             if (!floodgate) getLogger().info("Glide fix off: Floodgate is not installed.");
             else if (!Bukkit.getPluginManager().isPluginEnabled("packetevents")) getLogger().info("Glide fix off: install packetevents to let Bedrock players fly with skinned or trimmed elytras.");
-            else { GlideFix.register(); getLogger().info("packetevents found: glide fix on for Bedrock players."); }
+            else {
+                GlideFix.always = glide.equals("always");
+                GlideFix.register();
+                if (!GlideFix.always) Bukkit.getScheduler().runTaskTimer(this, new AirWatcher(), 1, 1);
+                getLogger().info("packetevents found: glide fix on for Bedrock players (" + (GlideFix.always ? "always" : "airborne") + ").");
+            }
         }
     }
 
@@ -49,8 +56,14 @@ public final class ElytrasGeyser extends JavaPlugin implements Listener {
         }
         if (!(sender instanceof Player p)) { sender.sendMessage(msg("player-only")); return true; }
         if (menu == null) { p.sendMessage(msg("menu-unavailable")); return true; }
-        ((BedrockMenu) menu).open(p);
+        if (!SmithingMenu.bedrock(p)) { p.sendMessage(msg("bedrock-only")); return true; }
+        ((SmithingMenu) menu).open(p);
         return true;
+    }
+
+    @Override
+    public void onDisable() {
+        if (menu != null) ((SmithingMenu) menu).closeAll();
     }
 
     String msg(String key) { return ChatColor.translateAlternateColorCodes('&', getConfig().getString("messages." + key, key)); }
