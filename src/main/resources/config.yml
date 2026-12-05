@@ -1,0 +1,35 @@
+# Customizable Elytras - Geyser companion  (datapack by PlanetNydro, Bedrock port by GalaxyModz)
+
+# Puts the trim pattern on elytras (custom_model_data string) so Geyser can show the right trim on Bedrock wings.
+# Java ignores it. Must match the "value" prefix in customizable_elytras.json.
+trim-labels: true
+trim-label-prefix: 'elytratrim:'
+trim-label-interval-ticks: 20
+
+bedrock-menu:
+  enabled: true          # Bedrock players can use /elytra (needs Floodgate)
+  smithing-table: true   # Bedrock players holding an elytra get the menu when they right-click a smithing table (sneak = normal table)
+
+# Lets Bedrock players fly with skinned/trimmed elytras. Needs Floodgate AND packetevents.
+# Their own chest slot is sent to them as a plain elytra; everyone else still sees the skin.
+glide-fix: true
+
+messages:
+  menu-title: 'Elytra'
+  menu-content: 'Hold your elytra in your main hand and pick a skin. The cost is shown under each one.'
+  button-trim: 'Add an armor trim'
+  button-reset-skin: 'Remove skin'
+  button-reset-trim: 'Remove trim'
+  trim-title: 'Elytra trim'
+  trim-pick-pattern: 'Pick a trim template (from your inventory):'
+  trim-pick-material: 'Pick a trim material (from your inventory):'
+  trim-missing: '&cYou need a trim template and a trim material in your inventory.'
+  hold-elytra: '&cHold your elytra in your main hand.'
+  missing-item: '&cYou don''t have the item this needs.'
+  applied: '&aDone!'
+  failed: '&cSomething went wrong, nothing was used.'
+  bedrock-only: '&eJava players: use a smithing table.'
+  menu-unavailable: '&cThe elytra menu needs Floodgate.'
+  player-only: '&cOnly players can use this.'
+  no-permission: '&cNo permission.'
+  reloaded: '&aReloaded.'
