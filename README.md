@@ -2,7 +2,7 @@
   <img src="images/icon.png" alt="Customizable Elytras" width="160">
 </p>
 
-<h1 align="center">Customizable Elytras — Geyser</h1>
+<h1 align="center">Customizable Elytras Geyser</h1>
 
 <p align="center">
   <b>Java 1.21.4 → 26.3 &nbsp;•&nbsp; Bedrock via Geyser &nbsp;•&nbsp; Unofficial port by GalaxyModz</b>
