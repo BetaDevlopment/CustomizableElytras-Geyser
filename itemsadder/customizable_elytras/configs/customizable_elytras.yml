@@ -1,0 +1,5 @@
+# Customizable Elytras by PlanetNydro, resource pack only.
+# ItemsAdder loads the files from ../resourcepack/
+# The datapack still goes in world/datapacks/
+info:
+  namespace: nydros_colored_elytras

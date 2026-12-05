@@ -13,6 +13,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: '8.10' }
       - run: gradle jar
+      - run: cd itemsadder && zip -qr ../build/CustomizableElytras-ItemsAdder.zip customizable_elytras
       - uses: actions/upload-artifact@v4
         with:
           name: CustomizableElytrasGeyser
@@ -20,3 +21,4 @@ jobs:
             build/libs/*.jar
             geyser/CustomizableElytras_Geyser.mcpack
             geyser/customizable_elytras.json
+            build/CustomizableElytras-ItemsAdder.zip

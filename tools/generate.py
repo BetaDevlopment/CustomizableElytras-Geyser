@@ -1,5 +1,5 @@
 """
-Customizable Elytras -> Geyser (custom items v2) + Bedrock pack generator.  By GalaxyModz.
+Generates the Bedrock pack and Geyser mappings (custom items v2) for Customizable Elytras. GalaxyModz
 
   python3 tools/generate.py <datapack folder> <vanilla java textures folder> <output folder>
 
