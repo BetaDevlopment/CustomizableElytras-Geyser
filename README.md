@@ -29,6 +29,8 @@ It only works on Java though, so I made this port to get it working for Bedrock 
 
 This is not an official release from PlanetNydro, all credit for the original goes to them.
 
+> **Also using Elytra Chestplates?** Since 1.3.0 the same plugin also handles [Elytra Chestplates](https://modrinth.com/datapack/elytra-chestplates) by Sammcb (an elytra on the back of a chestplate). The Bedrock pack and mappings for that one are in [ElytraChestplates-Geyser](https://github.com/BetaDevlopment/ElytraChestplates-Geyser). Use one plugin jar for both, don't install it twice.
+
 ## The datapack
 
 Quick rundown of what the original datapack does, so you know what you're getting. Images on this part are from the [Modrinth page](https://modrinth.com/datapack/nydro-customizable-elytras/gallery) by PlanetNydro.
@@ -104,7 +106,7 @@ Both come from the [releases page](../../releases) and have the same files, only
 
 | File | What it is | Where it goes |
 |---|---|---|
-| `CustomizableElytrasGeyser-1.2.0.jar` | Companion plugin (same jar in both releases) | `plugins/` |
+| `CustomizableElytrasGeyser-1.3.0.jar` | Companion plugin (same jar in both releases) | `plugins/` |
 | `CustomizableElytras_Geyser.mcpack` | Bedrock resource pack | `plugins/Geyser-Spigot/packs/` |
 | `customizable_elytras.json` | Geyser item mappings | `plugins/Geyser-Spigot/custom_mappings/` |
 | `CustomizableElytras-ItemsAdder.zip` | Java resource pack as an ItemsAdder contents folder (optional) | `plugins/ItemsAdder/contents/` |
@@ -199,6 +201,12 @@ messages: ...                     # chat messages
 | Applying skins and trims | Smithing table | Smithing table (plugin version) |
 | Flying with a skinned elytra | Yes | Yes, with packetevents (your own wings look plain while flying) |
 | Capes on a plain elytra | Yes | Yes |
+
+## Together with Elytra Chestplates
+
+You can run both datapacks on one server. The plugin handles both, there's nothing to set up.
+
+On Java, both resource packs have files at `minecraft/textures/trims/entity/wings/`. In Elytra Chestplates those are empty (so trims don't show on the wings of an elytra chestplate), in Customizable Elytras they're the real trim textures. Put the **Customizable Elytras pack above Elytra Chestplates**, otherwise trims on elytras stop showing on Java. The only side effect is that a trimmed elytra chestplate then also shows the trim on its wings on Java.
 
 ## Troubleshooting
 

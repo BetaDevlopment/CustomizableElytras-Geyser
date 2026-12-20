@@ -1,6 +1,6 @@
-# Customizable Elytras for Geyser (datapack by PlanetNydro, Bedrock port by GalaxyModz)
+# Geyser companion for Customizable Elytras (PlanetNydro) and Elytra Chestplates (Sammcb). Bedrock ports by GalaxyModz.
 
-# Puts the trim pattern on elytras (custom_model_data string) so Geyser can show the right trim on Bedrock wings.
+# Puts the trim pattern on elytras and elytra chestplates (custom_model_data string) so Geyser can show the right trim on Bedrock.
 # Java ignores it. Must match the "value" prefix in customizable_elytras.json.
 trim-labels: true
 trim-label-prefix: 'elytratrim:'

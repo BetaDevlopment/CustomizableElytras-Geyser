@@ -1,9 +1,9 @@
 name: CustomizableElytrasGeyser
 main: nl.galaxymodz.elytrasgeyser.ElytrasGeyser
-version: 1.2.0
+version: 1.3.0
 api-version: '1.21'
-authors: [PlanetNydro, GalaxyModz]
-description: Geyser/Bedrock companion for the Customizable Elytras datapack by PlanetNydro. Paper 1.21.4 - 26.x.
+authors: [GalaxyModz]
+description: Geyser/Bedrock companion for Customizable Elytras (PlanetNydro) and Elytra Chestplates (Sammcb). Paper 1.21.4 - 26.x.
 website: https://modrinth.com/datapack/nydro-customizable-elytras
 softdepend: [floodgate, Geyser-Spigot, packetevents]
 commands:

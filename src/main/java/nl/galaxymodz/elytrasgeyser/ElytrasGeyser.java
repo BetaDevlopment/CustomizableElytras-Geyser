@@ -9,9 +9,11 @@ import org.bukkit.event.Listener;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
- * Customizable Elytras - Geyser companion.
- * Original datapack + resource pack: Customizable Elytras by PlanetNydro (MIT).
- * Bedrock / Geyser port and this plugin: GalaxyModz.
+ * Geyser companion for two elytra datapacks:
+ *  - Customizable Elytras by PlanetNydro (MIT): skins, dyes and trims on elytras.
+ *  - Elytra Chestplates by Sammcb (MIT): an elytra on the back of a chestplate.
+ * Each part only does something when that datapack's items exist on the server.
+ * Bedrock / Geyser ports and this plugin: GalaxyModz.
  */
 public final class ElytrasGeyser extends JavaPlugin implements Listener {
 
@@ -28,6 +30,8 @@ public final class ElytrasGeyser extends JavaPlugin implements Listener {
         long every = Math.max(5, getConfig().getInt("trim-label-interval-ticks", 20));
         if (getConfig().getBoolean("trim-labels", true) && Components.available())
             Bukkit.getScheduler().runTaskTimer(this, () -> { for (Player p : Bukkit.getOnlinePlayers()) labels.sync(p); }, every, every);
+
+        Bukkit.getScheduler().runTask(this, this::logPacks);   // after the datapacks are loaded
 
         boolean floodgate = Bukkit.getPluginManager().isPluginEnabled("floodgate");
         if (floodgate && getConfig().getBoolean("bedrock-smithing.enabled", true) && Components.available()) {
@@ -79,7 +83,7 @@ public final class ElytrasGeyser extends JavaPlugin implements Listener {
         org.bukkit.inventory.ItemStack hand = t.getInventory().getItemInMainHand();
         to.sendMessage("§6[ElytrasGeyser debug] §f" + t.getName() + " bedrock=" + SmithingMenu.bedrock(t)
                 + " onGround=" + t.isOnGround() + " gliding=" + t.isGliding()
-                + " plainForSelf=" + (glideOn() && (GlideState.always || GlideState.AIRBORNE.contains(t.getUniqueId())) && chest != null && Components.ours(chest)) + " mode=" + (GlideState.always ? "always" : "airborne"));
+                + " plainForSelf=" + (glideOn() && (GlideState.always || GlideState.AIRBORNE.contains(t.getUniqueId())) && Components.handled(chest)) + " mode=" + (GlideState.always ? "always" : "airborne"));
         to.sendMessage("§eChest: §f" + describe(chest));
         to.sendMessage("§eHand: §f" + describe(hand));
     }
@@ -89,7 +93,7 @@ public final class ElytrasGeyser extends JavaPlugin implements Listener {
         StringBuilder b = new StringBuilder(i.getType().name());
         Object model = Components.get(i, Components.type("ITEM_MODEL"));
         b.append(" item_model=").append(Components.keyString(model));
-        b.append(" fromThisPack=").append(i.getType() == org.bukkit.Material.ELYTRA && Components.ours(i));
+        b.append(" pack=").append(Components.chestplate(i) ? "elytra-chestplates" : Components.handled(i) ? "customizable-elytras" : "none");
         b.append(" trim=").append(Components.trimPattern(i));
         b.append(" dyed=").append(Components.has(i, Components.type("DYED_COLOR")));
         try {
@@ -97,6 +101,12 @@ public final class ElytrasGeyser extends JavaPlugin implements Listener {
             b.append(" cmd=").append(m != null && m.hasCustomModelData() ? m.getCustomModelDataComponent().getStrings() : "[]");
         } catch (Throwable ignored) { }
         return b.toString();
+    }
+
+    private void logPacks() {
+        boolean ce = Bukkit.getRecipe(new org.bukkit.NamespacedKey("nydros_colored_elytras", "black_elytra_smithing")) != null;
+        boolean ec = Bukkit.getRecipe(new org.bukkit.NamespacedKey("elytrachestplates", "elytra_iron_chestplate_smithing")) != null;
+        getLogger().info("Datapacks: Customizable Elytras " + (ce ? "found" : "not found") + ", Elytra Chestplates " + (ec ? "found" : "not found") + ".");
     }
 
     private boolean glideOn() { return getConfig().getString("glide-fix", "airborne").matches("(?i)airborne|always|true"); }

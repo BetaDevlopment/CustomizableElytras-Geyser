@@ -1,6 +1,5 @@
 package nl.galaxymodz.elytrasgeyser;
 
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
@@ -13,7 +12,8 @@ import java.util.List;
 /**
  * Geyser can see the trim material of an item but not the trim pattern. This puts the pattern
  * in the item's custom_model_data strings (index 0, e.g. "elytratrim:bolt") so the Geyser mapping
- * can pick the right wing texture. Java ignores it, so nothing changes for Java players.
+ * can pick the right wing texture (Customizable Elytras) or chestplate texture (Elytra Chestplates).
+ * Java ignores it, so nothing changes for Java players.
  */
 final class TrimLabels {
     private final String prefix;
@@ -23,14 +23,14 @@ final class TrimLabels {
         PlayerInventory inv = p.getInventory();
         for (int i = 0; i < inv.getSize(); i++) {
             ItemStack it = inv.getItem(i);
-            if (it == null || it.getType() != Material.ELYTRA) continue;
+            if (it == null || it.getType().isAir()) continue;
             if (fix(it)) inv.setItem(i, it);
         }
     }
 
     /** @return true when the item was changed */
     boolean fix(ItemStack item) {
-        if (!Components.ours(item)) return false;   // leave custom elytras from other packs alone
+        if (!Components.handled(item)) return false;   // only our elytras and elytra chestplates, leave other items alone
         String pattern = Components.trimPattern(item);
         String want = pattern == null ? null : prefix + pattern.substring(pattern.indexOf(':') + 1);
         ItemMeta meta = item.getItemMeta();

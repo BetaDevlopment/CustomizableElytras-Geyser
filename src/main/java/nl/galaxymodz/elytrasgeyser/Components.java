@@ -9,19 +9,22 @@ import java.lang.reflect.Method;
  * Reflection keeps one jar working from 1.21.4 up to 26.x, where the API is still marked experimental.
  */
 final class Components {
-    private static Class<?> TYPES, VALUED, TYPE;
-    private static Method GET, HAS, SET, UNSET, OVERRIDDEN;
+    private static Class<?> TYPES, VALUED, NONVALUED, TYPE;
+    private static Method GET, HAS, SET, SET_FLAG, UNSET, OVERRIDDEN;
     static {
         try {
             TYPES = Class.forName("io.papermc.paper.datacomponent.DataComponentTypes");
             TYPE = Class.forName("io.papermc.paper.datacomponent.DataComponentType");
             VALUED = Class.forName("io.papermc.paper.datacomponent.DataComponentType$Valued");
+            NONVALUED = Class.forName("io.papermc.paper.datacomponent.DataComponentType$NonValued");
             GET = ItemStack.class.getMethod("getData", VALUED);
             HAS = ItemStack.class.getMethod("hasData", TYPE);
             SET = ItemStack.class.getMethod("setData", VALUED, Object.class);
+            SET_FLAG = ItemStack.class.getMethod("setData", NONVALUED);
             UNSET = ItemStack.class.getMethod("unsetData", TYPE);
-            OVERRIDDEN = ItemStack.class.getMethod("isDataOverridden", TYPE);
         } catch (Throwable t) { TYPES = null; }
+        // optional: not on every Paper build, overridden() falls back to comparing with a fresh item
+        try { OVERRIDDEN = ItemStack.class.getMethod("isDataOverridden", TYPE); } catch (Throwable t) { OVERRIDDEN = null; }
     }
     static boolean available() { return TYPES != null; }
 
@@ -35,10 +38,21 @@ final class Components {
         try { return type != null && (boolean) HAS.invoke(i, type); } catch (Throwable t) { return false; }
     }
     static boolean overridden(ItemStack i, Object type) {
-        try { return type != null && (boolean) OVERRIDDEN.invoke(i, type); } catch (Throwable t) { return false; }
+        if (type == null) return false;
+        if (OVERRIDDEN != null) {
+            try { return (boolean) OVERRIDDEN.invoke(i, type); } catch (Throwable ignored) { }
+        }
+        ItemStack fresh = new ItemStack(i.getType());
+        boolean a = has(i, type), b = has(fresh, type);
+        if (a != b) return true;
+        return a && VALUED.isInstance(type) && !java.util.Objects.equals(get(i, type), get(fresh, type));
     }
+    /** Sets a component; works for valued components and for flag components like minecraft:glider. */
     static void set(ItemStack i, Object type, Object value) {
-        try { SET.invoke(i, type, value); } catch (Throwable ignored) { }
+        try {
+            if (VALUED.isInstance(type)) SET.invoke(i, type, value);
+            else if (NONVALUED.isInstance(type)) SET_FLAG.invoke(i, type);
+        } catch (Throwable ignored) { }
     }
     static void unset(ItemStack i, Object type) {
         try { UNSET.invoke(i, type); } catch (Throwable ignored) { }
@@ -76,15 +90,33 @@ final class Components {
 
     /** Apply a recipe result like a smithing transform: only the components the result changes are copied. */
     static void applyPatch(ItemStack base, ItemStack result) {
-        for (String f : new String[]{"ITEM_MODEL", "EQUIPPABLE", "DYED_COLOR", "TRIM", "ITEM_NAME", "CUSTOM_MODEL_DATA"}) {
+        for (String f : new String[]{"ITEM_MODEL", "EQUIPPABLE", "DYED_COLOR", "TRIM", "ITEM_NAME", "CUSTOM_MODEL_DATA", "GLIDER", "LORE"}) {
             Object t = type(f);
             if (t == null || !overridden(result, t)) continue;
-            if (has(result, t)) { Object v = get(result, t); if (v != null) set(base, t, v); }
-            else unset(base, t);
+            if (!has(result, t)) unset(base, t);
+            else if (VALUED.isInstance(t)) { Object v = get(result, t); if (v != null) set(base, t, v); }
+            else set(base, t, null);   // flag component (glider)
         }
     }
 
     static volatile String labelPrefix = "elytratrim:";
+
+    /** Namespace of the item models from the Elytra Chestplates datapack by Sammcb. */
+    static final String CHESTPLATE_NS = "elytrachestplates:";
+
+    /** An elytra chestplate from Elytra Chestplates (a chestplate with an elytra on its back). */
+    static boolean chestplate(ItemStack i) {
+        if (i == null || i.getType().isAir()) return false;
+        String model = keyString(get(i, type("ITEM_MODEL")));
+        return model != null && model.startsWith(CHESTPLATE_NS);
+    }
+
+    /** Every item this plugin looks after: elytras from Customizable Elytras and elytra chestplates. */
+    static boolean handled(ItemStack i) {
+        if (i == null) return false;
+        if (i.getType() == org.bukkit.Material.ELYTRA) return ours(i);
+        return chestplate(i);
+    }
 
     /**
      * Only elytras from Customizable Elytras (plain, dyed, trimmed or with one of its skins).

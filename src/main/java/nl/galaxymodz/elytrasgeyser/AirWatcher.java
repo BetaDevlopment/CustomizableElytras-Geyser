@@ -1,6 +1,5 @@
 package nl.galaxymodz.elytrasgeyser;
 
-import org.bukkit.Material;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 
@@ -9,7 +8,7 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * For glide-fix "airborne": keeps track of which Bedrock players with an elytra on are in the air.
+ * For glide-fix "airborne": keeps track of which Bedrock players with an elytra (or elytra chestplate) on are in the air.
  * In the air they get a plain elytra sent (so they can glide), after landing they see their own skin again.
  */
 final class AirWatcher implements Runnable {
@@ -21,7 +20,7 @@ final class AirWatcher implements Runnable {
         for (Player p : org.bukkit.Bukkit.getOnlinePlayers()) {
             UUID id = p.getUniqueId();
             ItemStack chest = p.getInventory().getChestplate();
-            boolean wearing = chest != null && chest.getType() == Material.ELYTRA && Components.ours(chest) && SmithingMenu.bedrock(p);
+            boolean wearing = Components.handled(chest) && SmithingMenu.bedrock(p);
             boolean wasAir = GlideState.AIRBORNE.contains(id);
             if (!wearing) {
                 grounded.remove(id);

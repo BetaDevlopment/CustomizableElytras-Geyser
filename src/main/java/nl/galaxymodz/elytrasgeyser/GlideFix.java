@@ -24,7 +24,8 @@ import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * Packet tweaks for Bedrock players (Floodgate), so skins show and gliding works on every Geyser version.
+ * Packet tweaks for Bedrock players (Floodgate), so skins (and elytra chestplates) show and gliding works on
+ * every Geyser version.
  *
  * Bedrock only lets you glide with a plain vanilla elytra in YOUR chest slot. Newer Geyser builds (Nov 2026+)
  * solve that by turning every item with the "glider" component in a chest slot into a plain elytra, for the
@@ -34,7 +35,8 @@ import java.util.concurrent.ConcurrentHashMap;
  *  - their own chest slot: while they can glide (in the air, or mode "always") they get a plain elytra,
  *    otherwise the real item without the glider component, so Geyser shows the skin.
  *  - other players' chest slot: always the real item without the glider component, so they see the skin.
- * Only elytras from Customizable Elytras are touched. The real items on the server are never changed.
+ * Only elytras from Customizable Elytras and elytra chestplates from Elytra Chestplates are touched.
+ * The real items on the server are never changed.
  */
 final class GlideFix implements PacketListener {
     private static final int CHEST_SLOT = 6;   // player inventory window: 5 = head, 6 = chest, 7 = legs, 8 = feet
@@ -89,7 +91,7 @@ final class GlideFix implements PacketListener {
     private static com.github.retrooper.packetevents.protocol.item.ItemStack noGlider(com.github.retrooper.packetevents.protocol.item.ItemStack pe) {
         if (pe == null) return null;
         ItemStack real = SpigotConversionUtil.toBukkitItemStack(pe);
-        if (real == null || real.getType() != Material.ELYTRA || !Components.ours(real)) return null;
+        if (!Components.handled(real)) return null;
         Object glider = Components.type("GLIDER");
         if (glider == null || !Components.has(real, glider)) return null;
         ItemStack out = real.clone();
@@ -100,13 +102,25 @@ final class GlideFix implements PacketListener {
     private static com.github.retrooper.packetevents.protocol.item.ItemStack plain(com.github.retrooper.packetevents.protocol.item.ItemStack pe) {
         if (pe == null) return null;
         ItemStack real = SpigotConversionUtil.toBukkitItemStack(pe);
-        if (real == null || real.getType() != Material.ELYTRA || !Components.ours(real)) return null;
+        if (!Components.handled(real)) return null;
         ItemStack out = new ItemStack(Material.ELYTRA, real.getAmount());
         ItemMeta from = real.getItemMeta(), to = out.getItemMeta();
-        if (from instanceof Damageable d && to instanceof Damageable t) t.setDamage(d.getDamage());
+        if (from instanceof Damageable d && to instanceof Damageable t) t.setDamage(elytraDamage(real, d.getDamage()));
         if (from != null && to != null && from.hasDisplayName()) to.setDisplayName(from.getDisplayName());
         out.setItemMeta(to);
         out.addUnsafeEnchantments(real.getEnchantments());
         return SpigotConversionUtil.fromBukkitItemStack(out);
+    }
+
+    /**
+     * Damage for the plain elytra the wearer gets. An elytra chestplate has the durability of its chestplate,
+     * so scale it to the elytra's durability: same percentage worn, and only "broken" (can't glide) when the
+     * chestplate is broken too.
+     */
+    static int elytraDamage(ItemStack real, int damage) {
+        int max = real.getType().getMaxDurability(), emax = Material.ELYTRA.getMaxDurability();
+        if (real.getType() == Material.ELYTRA || max <= 0) return damage;
+        if (damage >= max - 1) return emax - 1;
+        return Math.min(emax - 2, Math.round((float) damage / max * emax));
     }
 }
