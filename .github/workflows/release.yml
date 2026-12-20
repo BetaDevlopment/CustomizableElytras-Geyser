@@ -34,7 +34,7 @@ jobs:
             gh release create "v$V-$MC" --target "$GITHUB_SHA" \
               --title "Customizable Elytras for Geyser $V ($MC)" \
               --notes-file ".github/release-notes/$MC.md" \
-              $( [ "$MC" = "26.x" ] && echo --latest ) \
+              $( [ "$MC" = "26.x" ] && echo --latest || echo --latest=false ) \
               "build/libs/CustomizableElytrasGeyser-$V.jar" \
               geyser/CustomizableElytras_Geyser.mcpack \
               geyser/customizable_elytras.json \
