@@ -21,6 +21,8 @@ jobs:
           name: CustomizableElytrasGeyser
           path: |
             build/libs/*.jar
+            extension/build/libs/*.jar
+            geyser/ElytrasGeyser_Wings.mcpack
             geyser/CustomizableElytras_Geyser.mcpack
             geyser/customizable_elytras.json
             build/CustomizableElytras-ItemsAdder.zip

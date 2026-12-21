@@ -5,11 +5,11 @@ on:
       version:
         description: 'Plugin version (must match build.gradle.kts)'
         required: true
-        default: '1.3.0'
+        default: '2.0.0-beta.1'
       delete_tags:
         description: 'Releases + tags to delete first (space separated, empty = none)'
         required: false
-        default: 'v1.2.0-26.x v1.2.0-1.21.4 v1.3.0-26.x v1.3.0-1.21.4'
+        default: ''
 permissions:
   contents: write
 jobs:
@@ -39,7 +39,25 @@ jobs:
             gh release delete "$T" --cleanup-tag --yes || true
             gh api -X DELETE "repos/${{ github.repository }}/git/refs/tags/$T" || true
           done
+      - name: Create the beta pre-release
+        if: ${{ contains(inputs.version, '-') }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ inputs.version }}
+        run: |
+          gh release delete "v$V" --cleanup-tag --yes || true
+          gh release create "v$V" --target "$GITHUB_SHA" --prerelease \
+            --title "Customizable Elytras for Geyser $V (beta)" \
+            --notes-file ".github/release-notes/beta.md" \
+            "build/libs/CustomizableElytrasGeyser-$V.jar" \
+            "extension/build/libs/ElytrasGeyserExtension-$V.jar" \
+            geyser/CustomizableElytras_Geyser.mcpack \
+            geyser/customizable_elytras.json \
+            build/CustomizableElytras_datapack_26.x.zip \
+            build/CustomizableElytras_datapack_1.21.4.zip \
+            build/CustomizableElytras-ItemsAdder.zip
       - name: Create both releases
+        if: ${{ !contains(inputs.version, '-') }}
         env:
           GH_TOKEN: ${{ github.token }}
           V: ${{ inputs.version }}

@@ -69,6 +69,17 @@ final class Components {
         } catch (Throwable t) { return null; }
     }
 
+    /** Trim material of an item as "namespace:path", or null. */
+    static String trimMaterial(ItemStack item) {
+        Object data = get(item, type("TRIM"));
+        if (data == null) return null;
+        try {
+            Object trim = data.getClass().getMethod("armorTrim").invoke(data);
+            Object material = trim.getClass().getMethod("getMaterial").invoke(trim);
+            return keyOf(material);
+        } catch (Throwable t) { return null; }
+    }
+
     /** "namespace:path" of a Key / NamespacedKey value, or null. */
     static String keyString(Object key) {
         if (key == null) return null;

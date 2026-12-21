@@ -19,6 +19,7 @@ public final class ElytrasGeyser extends JavaPlugin implements Listener {
 
     private TrimLabels labels;
     private Object menu;      // SmithingMenu, only when Floodgate is installed
+    private Object wings;     // WingSync, only with Geyser-Spigot + the ElytrasGeyser extension
 
     @Override
     public void onEnable() {
@@ -39,6 +40,30 @@ public final class ElytrasGeyser extends JavaPlugin implements Listener {
             getServer().getPluginManager().registerEvents(m, this);
             getLogger().info("Floodgate found: Bedrock players get their own smithing table (right-click a smithing table or /elytra).");
         }
+        // Beta: native custom wings (Geyser extension + wings pack). Replaces the glide fix when it's active.
+        String wingsMode = getConfig().getString("bedrock-wings", "auto").toLowerCase(java.util.Locale.ROOT);
+        if (!wingsMode.equals("off") && Bukkit.getPluginManager().isPluginEnabled("Geyser-Spigot")) {
+            try {
+                if (WingSync.extensionLoaded()) {
+                    WingTable table = WingTable.load();
+                    if (table == null) getLogger().warning("wings.json is missing from the plugin jar, native wings are off.");
+                    else {
+                        wings = new WingSync(table);
+                        Bukkit.getScheduler().runTaskTimer(this, (Runnable) wings, 20, 10);
+                        getLogger().info("ElytrasGeyser extension found: native Bedrock wings on (beta). The glide fix is not needed and stays off.");
+                        return;
+                    }
+                } else if (wingsMode.equals("on")) {
+                    getLogger().warning("bedrock-wings is on, but the ElytrasGeyser extension is not in Geyser's extensions folder.");
+                }
+            } catch (Throwable t) {
+                getLogger().warning("Native wings could not start (" + t + "), using the glide fix instead.");
+                wings = null;
+            }
+        } else if (wingsMode.equals("on")) {
+            getLogger().warning("bedrock-wings is on, but Geyser-Spigot is not on this server (Geyser on a proxy is not supported yet).");
+        }
+
         String glide = getConfig().getString("glide-fix", "airborne").toLowerCase(java.util.Locale.ROOT);
         if (glide.equals("true")) glide = "airborne";
         boolean glideOn = !glide.equals("false") && !glide.equals("off");
@@ -84,6 +109,9 @@ public final class ElytrasGeyser extends JavaPlugin implements Listener {
         to.sendMessage("§6[ElytrasGeyser debug] §f" + t.getName() + " bedrock=" + SmithingMenu.bedrock(t)
                 + " onGround=" + t.isOnGround() + " gliding=" + t.isGliding()
                 + " plainForSelf=" + (glideOn() && (GlideState.always || GlideState.AIRBORNE.contains(t.getUniqueId())) && Components.handled(chest)) + " mode=" + (GlideState.always ? "always" : "airborne"));
+        if (wings != null) to.sendMessage("§eNative wings (beta): §f" + java.util.Arrays.toString(((WingSync) wings).valuesFor(t))
+                + " §7(skin, wing trim, chestplate, chestplate trim)");
+        else to.sendMessage("§eNative wings (beta): §foff");
         to.sendMessage("§eChest: §f" + describe(chest));
         to.sendMessage("§eHand: §f" + describe(hand));
     }

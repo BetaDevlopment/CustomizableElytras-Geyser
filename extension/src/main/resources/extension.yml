@@ -1,0 +1,6 @@
+id: elytrasgeyser
+name: ElytrasGeyser
+main: nl.galaxymodz.elytrasgeyser.extension.WingsExtension
+api: 2.12.0
+version: ${version}
+authors: [GalaxyModz]

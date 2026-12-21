@@ -202,6 +202,20 @@ messages: ...                     # chat messages
 | Flying with a skinned elytra | Yes | Yes, with packetevents (your own wings look plain while flying) |
 | Capes on a plain elytra | Yes | Yes |
 
+## Native wings on Bedrock (beta)
+
+> **Beta, on the `wings-beta` branch.** Not tested on a live server yet.
+
+Bedrock can only glide with a vanilla elytra, so with the glide fix you see your own elytra as a plain one while flying. The beta fixes that with a small Geyser extension:
+
+- Geyser already sends every worn elytra (and elytra chestplate) to Bedrock as a vanilla elytra, so gliding is native.
+- The **ElytrasGeyser extension** (`ElytrasGeyserExtension-<version>.jar` in `plugins/Geyser-Spigot/extensions/`) adds four numbers to every Bedrock player: wing skin, wing trim, chestplate and chestplate trim. It also loads a small pack that draws the vanilla elytra according to those numbers.
+- The plugin sets the numbers for everyone near each Bedrock player, the player themselves included.
+
+So everyone, the wearer too, sees the real skin, trim or elytra chestplate, also while flying. When the extension is installed the glide fix isn't used (`bedrock-wings: auto` in the config). Needs Geyser-Spigot 2.12+ on the same server; Geyser on a proxy isn't supported yet.
+
+The wings pack and its id table are made with `tools/generate_wings.py <vanilla 26.x textures> <output folder>` and committed in `geyser/`.
+
 ## Together with Elytra Chestplates
 
 You can run both datapacks on one server. The plugin handles both, there's nothing to set up.

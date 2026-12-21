@@ -13,7 +13,15 @@ bedrock-smithing:
   smithing-table: true     # open it when a Bedrock player right-clicks a smithing table (also /elytra)
   title: 'Smithing Table'
 
-# Needs Floodgate AND packetevents.
+# BETA. Native custom wings on Bedrock: needs Geyser-Spigot on this server and the ElytrasGeyser extension in
+# plugins/Geyser-Spigot/extensions/. Gliding stays native and everyone, the wearer included, sees the custom wings
+# and elytra chestplates, also while flying. When it's active the glide fix below is not used.
+#   auto: use it when the extension is installed, otherwise the glide fix
+#   on:   same as auto, but warn when the extension is missing
+#   off:  never, always use the glide fix
+bedrock-wings: auto
+
+# Needs Floodgate AND packetevents. Only used when native wings (above) are not active.
 # Bedrock can only glide with a plain vanilla elytra. Newer Geyser builds (Nov 2026+) therefore show every worn
 # elytra as a plain one, which hides the skins. With packetevents the plugin fixes that: Bedrock players see
 # the skins on themselves and on others, and only get a plain elytra when they need it to fly.

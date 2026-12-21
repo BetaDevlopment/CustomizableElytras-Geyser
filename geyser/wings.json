@@ -1,0 +1,96 @@
+{
+ "version": 1,
+ "properties": {
+  "skin": "galaxymodz:wing_skin",
+  "wing_trim": "galaxymodz:wing_trim",
+  "chest": "galaxymodz:chest",
+  "chest_trim": "galaxymodz:chest_trim"
+ },
+ "skins": {
+  "nydros_colored_elytras:agnes_race": 1,
+  "nydros_colored_elytras:elytra_black": 2,
+  "nydros_colored_elytras:elytra_blue": 3,
+  "nydros_colored_elytras:elytra_brown": 4,
+  "nydros_colored_elytras:elytra_cyan": 5,
+  "nydros_colored_elytras:elytra_gray": 6,
+  "nydros_colored_elytras:elytra_green": 7,
+  "nydros_colored_elytras:elytra_light_blue": 8,
+  "nydros_colored_elytras:elytra_light_gray": 9,
+  "nydros_colored_elytras:elytra_lime": 10,
+  "nydros_colored_elytras:elytra_magenta": 11,
+  "nydros_colored_elytras:elytra_orange": 12,
+  "nydros_colored_elytras:elytra_pink": 13,
+  "nydros_colored_elytras:poisonous_polytra": 14,
+  "nydros_colored_elytras:elytra_purple": 15,
+  "nydros_colored_elytras:elytra_red": 16,
+  "nydros_colored_elytras:elytra_white": 17,
+  "nydros_colored_elytras:wings_dragon": 18,
+  "nydros_colored_elytras:wings_phantom": 19,
+  "nydros_colored_elytras:wings_vex": 20,
+  "nydros_colored_elytras:elytra_yellow": 21,
+  "#dyed": 22,
+  "nydros_colored_elytras:elytra": 0
+ },
+ "patterns": [
+  "bolt",
+  "coast",
+  "dune",
+  "eye",
+  "flow",
+  "host",
+  "raiser",
+  "rib",
+  "sentry",
+  "shaper",
+  "silence",
+  "snout",
+  "spire",
+  "tide",
+  "vex",
+  "ward",
+  "wayfinder",
+  "wild"
+ ],
+ "materials": [
+  "quartz",
+  "iron",
+  "netherite",
+  "redstone",
+  "copper",
+  "gold",
+  "emerald",
+  "diamond",
+  "lapis",
+  "amethyst",
+  "resin"
+ ],
+ "chests": {
+  "elytrachestplates:elytra_leather_chestplate": 1,
+  "elytrachestplates:elytra_chainmail_chestplate": 2,
+  "elytrachestplates:elytra_iron_chestplate": 3,
+  "elytrachestplates:elytra_golden_chestplate": 4,
+  "elytrachestplates:elytra_diamond_chestplate": 5,
+  "elytrachestplates:elytra_netherite_chestplate": 6,
+  "elytrachestplates:elytra_copper_chestplate": 7
+ },
+ "chest_dark": {
+  "elytrachestplates:elytra_iron_chestplate": "iron",
+  "elytrachestplates:elytra_golden_chestplate": "gold",
+  "elytrachestplates:elytra_diamond_chestplate": "diamond",
+  "elytrachestplates:elytra_netherite_chestplate": "netherite",
+  "elytrachestplates:elytra_copper_chestplate": "copper"
+ },
+ "dark_materials": [
+  "iron",
+  "gold",
+  "diamond",
+  "netherite",
+  "copper"
+ ],
+ "max": {
+  "skin": 22,
+  "wing_trim": 198,
+  "chest": 7,
+  "chest_trim": 288
+ }
+}
