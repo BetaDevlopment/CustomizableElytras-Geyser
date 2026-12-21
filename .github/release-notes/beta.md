@@ -1,5 +1,10 @@
 **Beta — not tested on a live server yet.** Try it on a test server first. For a stable version, use [1.3.0](https://github.com/BetaDevlopment/CustomizableElytras-Geyser/releases/tag/v1.3.0-26.x).
 
+## beta.3
+
+- The Bedrock smithing table now also gets its smithing-table look when a server strips the invisible title marker: any chest titled with "Smithing Table" uses it. If it still looks like a chest, another pack on the server overrides `chest_screen.json` / `pocket_containers.json`.
+- Bedrock pack version bumped, so clients download the new UI.
+
 ## beta.2
 
 - Fixed: `UUID id cannot be null` spam in the console while a Bedrock player is still logging in (WingSync now skips connections without a Java UUID yet)
@@ -20,8 +25,8 @@ Without the extension, the plugin works exactly like 1.3.0 (glide fix with packe
 
 | File | Where it goes |
 |---|---|
-| `CustomizableElytrasGeyser-2.0.0-beta.2.jar` | `plugins/` |
-| `ElytrasGeyserExtension-2.0.0-beta.2.jar` | `plugins/Geyser-Spigot/extensions/` (new) |
+| `CustomizableElytrasGeyser-2.0.0-beta.3.jar` | `plugins/` |
+| `ElytrasGeyserExtension-2.0.0-beta.3.jar` | `plugins/Geyser-Spigot/extensions/` (new) |
 | `CustomizableElytras_Geyser.mcpack` | `plugins/Geyser-Spigot/packs/` |
 | `customizable_elytras.json` | `plugins/Geyser-Spigot/custom_mappings/` |
 | `CustomizableElytras_datapack_26.x.zip` or `_1.21.4.zip` | `world/datapacks/` |

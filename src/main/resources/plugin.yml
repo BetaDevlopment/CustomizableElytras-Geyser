@@ -1,6 +1,6 @@
 name: CustomizableElytrasGeyser
 main: nl.galaxymodz.elytrasgeyser.ElytrasGeyser
-version: 2.0.0-beta.2
+version: 2.0.0-beta.3
 api-version: '1.21'
 authors: [GalaxyModz]
 description: Geyser/Bedrock companion for Customizable Elytras (PlanetNydro) and Elytra Chestplates (Sammcb). Paper 1.21.4 - 26.x.
