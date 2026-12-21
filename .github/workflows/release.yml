@@ -6,6 +6,10 @@ on:
         description: 'Plugin version (must match build.gradle.kts)'
         required: true
         default: '1.3.0'
+      delete_tags:
+        description: 'Releases + tags to delete first (space separated, empty = none)'
+        required: false
+        default: 'v1.2.0-26.x v1.2.0-1.21.4 v1.3.0-26.x v1.3.0-1.21.4'
 permissions:
   contents: write
 jobs:
@@ -25,6 +29,16 @@ jobs:
           (cd itemsadder && zip -qr ../build/CustomizableElytras-ItemsAdder.zip customizable_elytras)
           (cd datapacks/1.21.4 && zip -qr ../../build/CustomizableElytras_datapack_1.21.4.zip .)
           (cd datapacks/26.x && zip -qr ../../build/CustomizableElytras_datapack_26.x.zip .)
+      - name: Remove old releases and tags
+        if: ${{ inputs.delete_tags != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAGS: ${{ inputs.delete_tags }}
+        run: |
+          for T in $TAGS; do
+            gh release delete "$T" --cleanup-tag --yes || true
+            gh api -X DELETE "repos/${{ github.repository }}/git/refs/tags/$T" || true
+          done
       - name: Create both releases
         env:
           GH_TOKEN: ${{ github.token }}
