@@ -4,6 +4,7 @@
 
 - The Bedrock smithing table now also gets its smithing-table look when a server strips the invisible title marker: any chest titled with "Smithing Table" uses it. If it still looks like a chest, another pack on the server overrides `chest_screen.json` / `pocket_containers.json`.
 - Bedrock pack version bumped, so clients download the new UI.
+- Shift-click in the Bedrock smithing table now puts an item in the slot that fits with what's already there. Before, an elytra could land in the base slot, so an elytra chestplate (phantom membrane + chestplate + elytra) had no result.
 
 ## beta.2
 

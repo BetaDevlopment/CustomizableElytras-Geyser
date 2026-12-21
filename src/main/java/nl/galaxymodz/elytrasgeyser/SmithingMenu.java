@@ -159,10 +159,18 @@ final class SmithingMenu implements Listener {
     private void shiftIn(Holder h, Player p, ItemStack item, int playerSlot) {
         if (item == null || item.getType().isAir()) return;
         List<SmithingRecipe> recipes = recipes();
+        // First choice: a slot where some recipe takes this item AND everything already in the other slots,
+        // so an elytra goes to the addition slot when a chestplate is already in the base slot (Elytra Chestplates).
         int target = -1;
-        if (empty(h.inv.getItem(TEMPLATE)) && recipes.stream().anyMatch(r -> accepts(template(r), item))) target = TEMPLATE;
-        else if (empty(h.inv.getItem(BASE)) && recipes.stream().anyMatch(r -> accepts(r.getBase(), item))) target = BASE;
-        else if (empty(h.inv.getItem(ADDITION)) && recipes.stream().anyMatch(r -> accepts(r.getAddition(), item))) target = ADDITION;
+        for (int slot : INPUTS) {
+            if (!empty(h.inv.getItem(slot))) continue;
+            if (recipes.stream().anyMatch(r -> fits(h, r, slot, item))) { target = slot; break; }
+        }
+        if (target == -1) {   // nothing fits with what's there yet: first slot any recipe takes it in
+            if (empty(h.inv.getItem(TEMPLATE)) && recipes.stream().anyMatch(r -> accepts(template(r), item))) target = TEMPLATE;
+            else if (empty(h.inv.getItem(BASE)) && recipes.stream().anyMatch(r -> accepts(r.getBase(), item))) target = BASE;
+            else if (empty(h.inv.getItem(ADDITION)) && recipes.stream().anyMatch(r -> accepts(r.getAddition(), item))) target = ADDITION;
+        }
         if (target == -1) return;
         h.inv.setItem(target, item.clone());
         p.getInventory().setItem(playerSlot, null);
@@ -223,6 +231,22 @@ final class SmithingMenu implements Listener {
             if (r instanceof SmithingRecipe s) list.add(s);
         }
         return list;
+    }
+
+    private static RecipeChoice choice(SmithingRecipe r, int slot) {
+        return slot == TEMPLATE ? template(r) : slot == BASE ? r.getBase() : r.getAddition();
+    }
+
+    /** True when recipe r takes item in slot, and takes every item already in the other input slots. */
+    private static boolean fits(Holder h, SmithingRecipe r, int slot, ItemStack item) {
+        RecipeChoice c = choice(r, slot);
+        if (isEmptyChoice(c) || !accepts(c, item)) return false;
+        for (int other : INPUTS) {
+            if (other == slot) continue;
+            ItemStack in = h.inv.getItem(other);
+            if (!empty(in) && !accepts(choice(r, other), in)) return false;
+        }
+        return true;
     }
 
     private static RecipeChoice template(SmithingRecipe r) {
