@@ -1,6 +1,6 @@
 plugins { java }
 group = "nl.galaxymodz"
-version = "2.0.0-beta.1"
+version = "2.0.0-beta.2"
 repositories {
     mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")

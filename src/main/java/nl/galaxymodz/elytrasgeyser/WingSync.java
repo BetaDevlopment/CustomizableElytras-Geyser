@@ -44,7 +44,10 @@ final class WingSync implements Runnable {
         Map<UUID, int[]> now = new HashMap<>();
         for (Player p : Bukkit.getOnlinePlayers()) now.put(p.getUniqueId(), valuesFor(p));
         for (GeyserConnection conn : GeyserApi.api().onlineConnections()) {
-            Player viewer = Bukkit.getPlayer(conn.javaUuid());
+            UUID javaId;
+            try { javaId = conn.javaUuid(); } catch (Throwable t) { javaId = null; }
+            if (javaId == null) continue;   // still logging in: no Java UUID yet
+            Player viewer = Bukkit.getPlayer(javaId);
             if (viewer == null) continue;
             Map<UUID, int[]> mine = sent.computeIfAbsent(viewer.getUniqueId(), k -> new HashMap<>());
             for (Player wearer : viewer.getWorld().getPlayers()) {

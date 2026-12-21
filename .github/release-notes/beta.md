@@ -1,5 +1,9 @@
 **Beta — not tested on a live server yet.** Try it on a test server first. For a stable version, use [1.3.0](https://github.com/BetaDevlopment/CustomizableElytras-Geyser/releases/tag/v1.3.0-26.x).
 
+## beta.2
+
+- Fixed: `UUID id cannot be null` spam in the console while a Bedrock player is still logging in (WingSync now skips connections without a Java UUID yet)
+
 ## What's new: native wings on Bedrock
 
 Until now, Bedrock players saw their own elytra as a plain one while flying, because Bedrock can only glide with a vanilla elytra. This beta fixes that.
@@ -16,8 +20,8 @@ Without the extension, the plugin works exactly like 1.3.0 (glide fix with packe
 
 | File | Where it goes |
 |---|---|
-| `CustomizableElytrasGeyser-2.0.0-beta.1.jar` | `plugins/` |
-| `ElytrasGeyserExtension-2.0.0-beta.1.jar` | `plugins/Geyser-Spigot/extensions/` (new) |
+| `CustomizableElytrasGeyser-2.0.0-beta.2.jar` | `plugins/` |
+| `ElytrasGeyserExtension-2.0.0-beta.2.jar` | `plugins/Geyser-Spigot/extensions/` (new) |
 | `CustomizableElytras_Geyser.mcpack` | `plugins/Geyser-Spigot/packs/` |
 | `customizable_elytras.json` | `plugins/Geyser-Spigot/custom_mappings/` |
 | `CustomizableElytras_datapack_26.x.zip` or `_1.21.4.zip` | `world/datapacks/` |
