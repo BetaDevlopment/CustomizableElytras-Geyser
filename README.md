@@ -220,6 +220,8 @@ The wings pack and its id table are made with `tools/generate_wings.py <vanilla 
 
 You can run both datapacks on one server. The plugin handles both, there's nothing to set up.
 
+**Making an elytra chestplate:** in a smithing table put a **phantom membrane** in the template slot, a **chestplate** in the base slot (leather, chainmail, iron, gold, diamond, netherite, or copper from 1.21.9) and an **elytra** in the addition slot. You get the same chestplate, with its enchantments, trim and durability, plus the elytra on its back. The elytra is used up and can't be taken off again. Bedrock players do the same in the plugin's smithing table. More in the [Elytra Chestplates for Geyser README](https://github.com/BetaDevlopment/ElytraChestplates-Geyser#how-to-make-one).
+
 On Java, both resource packs have files at `minecraft/textures/trims/entity/wings/`. In Elytra Chestplates those are empty (so trims don't show on the wings of an elytra chestplate), in Customizable Elytras they're the real trim textures. Put the **Customizable Elytras pack above Elytra Chestplates**, otherwise trims on elytras stop showing on Java. The only side effect is that a trimmed elytra chestplate then also shows the trim on its wings on Java.
 
 ## Troubleshooting
